@@ -259,113 +259,6 @@
   .btn.primary{background:#1d4ed8;color:#fff;box-shadow:0 1px 3px rgba(29,78,216,.3)}
   .btn.primary:hover{background:#1a45c0}
 
-  /* ---------------- 拍照批改 ---------------- */
-  .model-btn{
-    flex:1 1 auto;min-width:0;text-align:left;padding-right:10px;background-image:none;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  }
-  .model-panel{display:none;margin:-2px 0 11px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;overflow:hidden}
-  .model-panel.show{display:block}
-  .model-search{width:100%;height:34px;border:0;border-bottom:1px solid #eef2f7;padding:0 12px;font-size:12.5px;outline:none;color:#1e293b;background:#fff}
-  .model-hint{padding:7px 12px;font-size:10.5px;line-height:1.5;color:#94a3b8;background:#fbfcfe;border-bottom:1px solid #f1f5f9}
-  .model-list{max-height:240px;overflow:auto;overscroll-behavior:contain}
-  .model-item{
-    display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;background:#fff;
-    border:0;border-bottom:1px solid #f1f5f9;text-align:left;cursor:pointer;
-    font-size:12.5px;color:#1e293b;font-family:inherit;
-  }
-  .model-item:last-child{border-bottom:0}
-  .model-item:hover{background:#f6f9ff}
-  .model-item.active{background:#eef5ff}
-  .model-item.no{opacity:.62}
-  .model-left{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
-  .model-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .model-note{font-size:10.5px;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .model-tags{display:flex;gap:4px;margin-left:auto;flex:0 0 auto}
-  .mtag{font-size:10px;line-height:18px;padding:0 5px;border-radius:4px;background:#f1f5f9;color:#64748b;white-space:nowrap}
-  .mtag.img{background:#e8f0ff;color:#1d4ed8}
-  .mtag.vid{background:#eef2ff;color:#3730a3}
-  .mtag.ocr{background:#fff7e6;color:#b45309}
-  .mtag.no{background:#fff1f2;color:#be123c}
-  .model-more{padding:8px 12px;text-align:center;font-size:11px;color:#94a3b8;border-top:1px solid #f1f5f9;cursor:pointer}
-  .model-custom{display:flex;gap:6px;padding:8px;border-top:1px solid #f1f5f9;background:#fbfcfe}
-  .model-custom input{
-    flex:1 1 auto;min-width:0;height:30px;border:1px solid #dce3ec;border-radius:7px;
-    padding:0 9px;font-size:12px;outline:none;color:#1e293b;
-  }
-  .model-custom input:focus{border-color:#2f6fed;box-shadow:0 0 0 3px rgba(47,111,237,.14)}
-  .model-custom button{
-    flex:0 0 auto;height:30px;padding:0 11px;border:0;border-radius:7px;
-    background:#1d4ed8;color:#fff;font-size:12px;cursor:pointer;
-  }
-  .gradebtn{width:100%;flex:0 0 auto;padding:10px 14px;background:#eaf1ff;color:#1d4ed8}
-  .gradebtn:hover{background:#dfe9ff}
-  .grade-box{width:min(760px,94vw);max-height:min(88vh,900px);display:flex;flex-direction:column}
-  .grade-box .modal-bd{flex:1 1 auto;min-height:0;overflow:auto;padding:13px 16px 12px}
-  .grade-shot{
-    border:1px dashed #c4d4ec;border-radius:10px;background:#f7faff;
-    padding:10px;margin-bottom:11px;
-  }
-  .grade-pick{
-    width:100%;display:flex;align-items:center;justify-content:center;gap:8px;
-    min-height:112px;border:0;border-radius:8px;background:transparent;color:#3a5ccc;
-    font-size:13px;font-weight:600;cursor:pointer;
-  }
-  .grade-pick:hover{background:#eef5ff}
-  .grade-pick .ic{font-size:24px;line-height:1}
-  .grade-preview{
-    display:none;width:100%;max-height:260px;object-fit:contain;
-    border-radius:8px;background:#fff;
-  }
-  .grade-preview.show{display:block}
-  .grade-shot.has-img .grade-pick{min-height:34px;margin-top:8px;font-size:12px;color:#64748b}
-  .grade-shot.has-img .grade-pick .ic{font-size:16px}
-  .grade-note{font-size:11px;line-height:1.6;color:#94a3b8;margin:0 0 10px}
-  .grade-status{
-    display:none;margin:7px 0 2px;padding:9px 11px;border-radius:8px;
-    background:#f1f5f9;color:#475569;font-size:12px;line-height:1.5;white-space:pre-line;
-  }
-  .grade-status.show{display:block}
-  .grade-status.err{background:#fff1f2;color:#be123c}
-  .grade-status.warn{background:#fffbeb;color:#b45309}
-  .gsum{
-    display:flex;flex-wrap:wrap;align-items:baseline;gap:5px 14px;
-    padding:11px 12px;margin-top:8px;border-radius:10px;background:#f8fafc;
-    border:1px solid #e6ebf2;font-size:12px;color:#64748b;
-  }
-  .gsum b{font-size:22px;color:#0f172a;font-variant-numeric:tabular-nums}
-  .gsum .ok{color:#15803d;font-weight:600}
-  .gsum .bad{color:#dc2626;font-weight:600}
-  .gsum .warn{color:#b45309;font-weight:600}
-  .gshow{display:flex;align-items:center;gap:6px;margin:10px 0 0;font-size:12px;color:#64748b;cursor:pointer}
-  .gwrap{margin-top:9px;border:1px solid #e6ebf2;border-radius:9px;overflow:auto;max-height:360px}
-  .gtable{width:100%;border-collapse:collapse;font-size:12px;line-height:1.5}
-  .gtable th{
-    position:sticky;top:0;z-index:1;background:#f8fafc;color:#64748b;
-    font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid #e6ebf2;white-space:nowrap;
-  }
-  .gtable td{padding:7px 8px;border-bottom:1px solid #eef1f6;vertical-align:top;color:#334155}
-  .gtable tr:last-child td{border-bottom:0}
-  .gtable .cno{width:42px;color:#94a3b8;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .gtable .cex{min-width:140px;font-variant-numeric:tabular-nums}
-  .gtable .cans{white-space:nowrap}
-  .gtable .cst{white-space:nowrap}
-  .gtag{display:inline-block;padding:1px 6px;border-radius:999px;font-size:10.5px;font-weight:700;line-height:1.6}
-  .gtag.ok{background:#e8f7ee;color:#15803d}
-  .gtag.bad{background:#feecef;color:#be123c}
-  .gtag.warn{background:#fff4e5;color:#b45309}
-  .gtag.open{background:#eef2f7;color:#64748b}
-  .gtable tr.is-bad td{background:#fff8f9}
-  .gtable tr.is-warn td{background:#fffbf4}
-  .gempty{padding:14px;text-align:center;color:#94a3b8;font-size:12px}
-  @media (max-width:600px){
-    .grade-box{width:94vw;max-height:91vh}
-    .grade-box .modal-bd{padding:11px 12px 10px}
-    .gtable{font-size:11px}
-    .gtable th,.gtable td{padding:6px}
-    .gtable .cex{min-width:110px}
-  }
-
   /* ---------------- 右侧预览区 ---------------- */
   .stage{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
   .bar{
@@ -781,7 +674,6 @@
         <button class="btn primary" id="btnPdfSheet">导出PDF试卷</button>
         <button class="btn tint" id="btnPdfAns">导出PDF答案</button>
       </div>
-      <button class="btn gradebtn" id="btnGrade">拍照批改</button>
     </div>
   </aside>
 
@@ -791,7 +683,6 @@
       <button class="mbtn" id="mPrint">打印</button>
       <button class="mbtn primary" id="mPdfSheet">导出试卷</button>
       <button class="mbtn tint" id="mPdfAns">导出答案</button>
-      <button class="mbtn sw" id="mGrade">批改</button>
     </div>
     <div class="bar">
       <span class="dot"></span>
@@ -862,6 +753,10 @@
   const ri   = (a, b) => a + Math.floor(rand() * (b - a + 1));
   const pick = a => a[Math.floor(rand() * a.length)];
   function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  const LEFT_BLANK_RATE = 0.15;                    // 基础/巩固：括号落在左侧的题目占比（10%~20%）
+  const BASIC_POOL_LEFT_RATE = 0.17;               // 组合池里再高一点，抵消运算符题对左括号的稀释
+  const OP_BLANK_RATE = { basic: 0.30, solid: 0.42 };   // 运算符填空占比，巩固沿用原 0.42
 
   /* ---------------- 表达式求值（含优先级，严格校验中间值） ----------------
      规则：所有运算数与中间结果必须是非负整数且 <= limit；除法必须整除。
@@ -1067,13 +962,15 @@
   }
 
   /* ---------------- 题型 1：填运算子（基础 / 巩固） ---------------- */
-  function makeOperandBlank(cfg, kL, kR, forced){
+  function makeOperandBlank(cfg, kL, kR, forced, forceLeft){
     for(let t = 0; t < 30; t++){
-      // 某一侧只有 1 个数时，空白固定落在这一侧（否则会得到 "5 = □+3−10" 这种颠倒式）
+      // 多步算式固定在左边、单个数结果在右边；括号可落在任意一侧。
+      // forceLeft 由本节分配表给出：true=左括号，false=右括号，undefined=按比例随机。
       let blankLeft;
       if(kL === 1) blankLeft = true;
-      else if(kR === 1) blankLeft = false;
-      else blankLeft = rand() < 0.5;
+      else if(forceLeft === true) blankLeft = true;
+      else if(forceLeft === false) blankLeft = false;
+      else blankLeft = rand() < LEFT_BLANK_RATE;
       const ka = blankLeft ? kR : kL;
       const kb = blankLeft ? kL : kR;
 
@@ -1231,6 +1128,29 @@
     return null;
   }
 
+  /* 拓展比较关系分配：每种关系至少 1 题；题量足够时每种的占比控制在 20%~50%，
+     剩余题随机分配，顺序打乱。题量不足 3 时尽量用不同符号。 */
+  function buildComparePlan(n){
+    const SYMS = ['>', '<', '='];
+    if(n <= 0) return [];
+    if(n < 3) return shuffle(SYMS.slice()).slice(0, n);
+
+    const min = Math.max(1, Math.ceil(n * 0.2));
+    const max = Math.max(min, Math.floor(n * 0.5));
+    const counts = [min, min, min];
+    let left = n - min * 3;
+    while(left > 0){
+      const cand = [0, 1, 2].filter(i => counts[i] < max);
+      if(!cand.length) break;
+      counts[pick(cand)]++;
+      left--;
+    }
+
+    const plan = [];
+    counts.forEach((c, i) => { for(let k = 0; k < c; k++) plan.push(SYMS[i]); });
+    return shuffle(plan);
+  }
+
   /* ---------------- 题型 5：拓展（比较 + 开放综合） ----------------
      每题都围绕一个比较关系，但呈现方式随机混合：
        · 比较符：虚线圆圈留空（填 ＞＜＝）或直接印好（自由填数）
@@ -1238,14 +1158,14 @@
        · 实线圆圈：左右两侧都可能挖运算符空
      三种空允许出现在同一题里；比较符留空时，两侧仍可带括号/实线圆圈。 */
   function makeExtensionItem(cfg, idx){
-    // 对比关系关闭时保持原来的开放创造题
+    // 关系符号关闭时保持原来的开放创造题
     if(cfg.compare === false){
       const shape = pickShape(cfg);
       return makeCreate(cfg, shape[0], shape[1], cfg.mixed ? null : pick(cfg.ops));
     }
 
-    // 三种关系按题号轮换，保证 ＞ / ＜ / ＝ 都会出现
-    const want = ['>', '<', '='][idx % 3];
+    // 关系由本节分配表决定：每种至少 1 题，占比 20%~50%
+    const want = (cfg.comparePlan && cfg.comparePlan[idx]) || ['>', '<', '='][idx % 3];
 
     for(let t = 0; t < 24; t++){
       const shape = pickShape(cfg);
@@ -1359,12 +1279,16 @@
         const shape = pickShape(cfg);
         const kL = shape[0], kR = shape[1];
         const forced = cfg.mixed ? null : pick(cfg.ops);
+        // 本节括号位置分配表：确保左括号按比例出现，且题量够时至少 1 题
+        const forceLeft = cfg.leftPlan ? !!cfg.leftPlan[idx] : undefined;
 
         if(kind === 'basic'){
-          it = makeOperandBlank(cfg, kL, kR, forced);
+          it = (!forceLeft && cfg.opBlank && rand() < OP_BLANK_RATE.basic)
+            ? makeOperatorBlank(cfg, kL, kR, forced)
+            : makeOperandBlank(cfg, kL, kR, forced, forceLeft);
         } else if(kind === 'solid'){
-          if(cfg.opBlank && rand() < 0.42) it = makeOperatorBlank(cfg, kL, kR, forced);
-          else it = makeOperandBlank(cfg, kL, kR, forced);
+          if(!forceLeft && cfg.opBlank && rand() < OP_BLANK_RATE.solid) it = makeOperatorBlank(cfg, kL, kR, forced);
+          else it = makeOperandBlank(cfg, kL, kR, forced, forceLeft);
         } else {
           it = makeCreate(cfg, kL, kR, forced);
         }
@@ -1381,14 +1305,23 @@
     return fallbackItem(cfg);
   }
 
-  /* 基础节组合池：枚举「a ± b = ( )」的所有合法组合，用种子洗牌后按顺序取。
-     多张卷把组合用满时也不会重复（纯随机抽样在接近满仓时必然撞车）。 */
+  /* 基础节组合池：枚举「a ± b = ( )」「a ± □ = v」「a ○ b = v」等合法组合，
+     用种子洗牌后按顺序取。多张卷把组合用满时也不会重复（纯随机抽样在接近满仓时必然撞车）。 */
   function shuffleArr(a){
     for(let i = a.length - 1; i > 0; i--){
       const j = Math.floor(rand() * (i + 1));
       const t = a[i]; a[i] = a[j]; a[j] = t;
     }
     return a;
+  }
+
+  /* 基础/巩固括号位置分配：约 15% 的题把括号放在左侧；题量够时至少 1 题。 */
+  function buildLeftPlan(n){
+    if(n <= 0) return [];
+    const count = Math.max(1, Math.round(n * LEFT_BLANK_RATE));
+    const plan = [];
+    for(let i = 0; i < n; i++) plan.push(i < count);
+    return shuffle(plan);
   }
 
   function buildBasicPool(cfg){
@@ -1398,9 +1331,40 @@
         for(let b = 1; b <= cfg.N; b++){
           const v = evalExpr([a, b], [op], cfg.N);
           if(v === null) continue;
-          const it = { L: mkSide([a, b], [op], {}), R: mkSide([v], [], { num:[0] }), ans: String(v), kind:'operand' };
-          it.key = itemKey(it);
-          (a === b ? meh : good).push(it);     // 同数相加排后面，观感更好
+          const add = it => {
+            it.key = itemKey(it);
+            (a === b ? meh : good).push(it);     // 同数相加排后面，观感更好
+          };
+
+          // 右括号：a ± b = ( )
+          add({ L: mkSide([a, b], [op], {}), R: mkSide([v], [], { num:[0] }), ans: String(v), kind:'operand' });
+
+          // 左括号（约 17%）：□ ± b = v 或 a ± □ = v
+          if(rand() < BASIC_POOL_LEFT_RATE){
+            const pos = rnd(2);
+            add({
+              L: mkSide([a, b], [op], { num:[pos] }),
+              R: mkSide([v], []),
+              ans: String(pos === 0 ? a : b),
+              kind: 'operand'
+            });
+          }
+
+          // 运算符填空（约 30%）：a ○ b = v，必须唯一可解
+          if(cfg.opBlank){
+            let cnt = 0, ansOp = null;
+            for(const o of cfg.ops){
+              if(evalExpr([a, b], [o], cfg.N) === v){ cnt++; ansOp = o; }
+            }
+            if(cnt === 1 && rand() < OP_BLANK_RATE.basic){
+              add({
+                L: mkSide([a, b], [op], { op:[0] }),
+                R: mkSide([v], []),
+                ans: ansOp,
+                kind: 'operator'
+              });
+            }
+          }
         }
       }
     }
@@ -1420,8 +1384,8 @@
 
   // 形态被锁死的章节：这些值不接受外部配置，一律以这里为准
   const LOCKED_SHAPE = {
-    basic: { maxL:2, maxR:1, randomN:false, mixed:false, opBlank:false },  // 左2右1，纯计算
-    solid: { maxL:3, maxR:1, randomN:false, mixed:true,  opBlank:true  }   // 左3右1，混合运算符 + 可挖运算符
+    basic: { maxL:2, maxR:1, randomN:false, mixed:false },   // 左2右1，纯计算；运算符填空可选，默认开
+    solid: { maxL:3, maxR:1, randomN:false, mixed:true  }    // 左3右1，混合运算符；运算符填空可选，默认开
   };
 
   function makeWorksheet(cfg){
@@ -1459,14 +1423,23 @@
         if(lock) Object.keys(lock).forEach(k => { sc[k] = lock[k]; });
         if(sc.maxL === 1 && sc.maxR === 1) sc.maxR = 2;   // 两侧都是单个数无法成题
 
+        // 拓展：关系符号（＞＜＝）由独立选项控制；基础/巩固不涉及
+        if(sec.key !== 'extend') sc.compare = false;
+
         const meta = SECTIONS.find(x => x.key === sec.key) || { key: sec.key, name: sec.key };
         const n = Math.min(MAX_ITEMS, sec.count | 0);
+        // 拓展按本节题量分配 ＞/＜/＝ 的出现次数
+        if(sec.key === 'extend' && sc.compare) sc.comparePlan = buildComparePlan(n);
         const items = [];
         let pool = null;
         // 组合数不大时才建池（大范围用随机+去重就够了，建池太占内存）
         if(sec.key === 'basic' && sc.ops.length * sc.N * sc.N <= 3000){
           if(!poolCache.basic) poolCache.basic = buildBasicPool(sc);
           pool = poolCache.basic;
+        }
+        // 非组合池路径：用分配表控制左括号比例，保证题量够时至少出现 1 题
+        if(!pool && (sec.key === 'basic' || sec.key === 'solid')){
+          sc.leftPlan = buildLeftPlan(n);
         }
         for(let i = 0; i < n; i++){
           let it;
@@ -1519,55 +1492,6 @@
     </div>
   </div>
 </div>
-<div class="modal hide" id="gradeModal">
-  <div class="modal-mask" id="gradeMask"></div>
-  <div class="modal-box grade-box">
-    <div class="modal-hd"><span>拍照批改</span><span class="arch-hint">AI 识别手写答案，输出错题表格</span></div>
-    <div class="modal-bd">
-      <div class="grade-shot" id="gradeShot">
-        <img class="grade-preview" id="gradePreview" alt="待批改试卷照片">
-        <input id="gradeFile" type="file" accept="image/*" capture="environment" hidden>
-        <button class="grade-pick" id="gradePick" type="button">
-          <span class="ic" aria-hidden="true">＋</span>
-          <span id="gradePickText">拍照或选择试卷照片</span>
-        </button>
-      </div>
-      <div class="mrow">
-        <span class="rl">批改页码</span>
-        <select class="sel sm" id="gradePage"></select>
-      </div>
-      <div class="mrow">
-        <span class="rl">识别模型</span>
-        <button class="sel model-btn" id="gradeModelBtn" type="button">自动选择（推荐）</button>
-      </div>
-      <div class="model-panel" id="gradeModelPanel">
-        <button class="model-item" id="gradeModelAuto" type="button">
-          <span class="model-left"><span class="model-name">自动选择（推荐）</span><span class="model-note">按额度顺序自动轮换</span></span>
-          <span class="model-tags"><span class="mtag">自动</span></span>
-        </button>
-        <input class="model-search" id="gradeModelSearch" type="search" placeholder="搜索模型，如 qwen / kimi / deepseek" autocomplete="off">
-        <div class="model-hint">支持百炼、DeepSeek、Moonshot、OpenAI、Gemini、OpenRouter 等平台；未配置 Key 的模型会标灰</div>
-        <div class="model-list" id="gradeModelList"></div>
-        <div class="model-more" id="gradeModelMore" hidden>向下滚动加载更多</div>
-        <div class="model-custom">
-          <input id="gradeModelCustom" type="text" placeholder="列表没有？输入模型 ID" autocomplete="off">
-          <button id="gradeModelUse" type="button">使用</button>
-        </div>
-      </div>
-      <p class="grade-note">
-        使用支持图片输入的视觉模型（Qwen3-VL、Qwen3.5+/Qwen4+、Kimi、DeepSeek 多模态）识别手写，纯文本模型不能批改；新人免费额度 100 万 Token / 90 天，请在百炼控制台开启“用完即停”避免扣费。
-        照片仅用于本次识别，服务端不保存；请拍孩子完成的试卷，不要拍答案卷，并避开姓名、班级。开放题只给参考答案，不自动判错。
-      </p>
-      <div class="grade-status" id="gradeStatus"></div>
-      <div id="gradeResult"></div>
-    </div>
-    <div class="modal-ft">
-      <button class="btn ghost" id="gradeCheck" type="button">检查连接</button>
-      <button class="btn ghost" id="gradeClose" type="button">关闭</button>
-      <button class="btn primary" id="gradeStart" type="button">开始批改</button>
-    </div>
-  </div>
-</div>
 <div class="sheet-mask" id="mask"></div>
 <button class="fab" id="fab" aria-label="设置">设置</button>
 <div class="edge-tip" id="edgeTip"></div>
@@ -1579,7 +1503,7 @@
   const SYM = {'+':'+', '-':'−', '*':'×', '/':'÷'};
 
   const SECTION_DEFS = [
-    {key:'basic',  name:'基础练习', count:85, N:20, ops:['+','-'], maxL:2, maxR:1, randomN:false, mixed:false, opBlank:false, compare:false},
+    {key:'basic',  name:'基础练习', count:85, N:20, ops:['+','-'], maxL:2, maxR:1, randomN:false, mixed:false, opBlank:true,  compare:false},
     {key:'solid',  name:'巩固练习', count:9,  N:20, ops:['+','-'], maxL:3, maxR:1, randomN:false, mixed:true,  opBlank:true,  compare:false},
     {key:'extend', name:'拓展练习', count:6, N:20, ops:['+','-'], maxL:3, maxR:3, randomN:true,  mixed:true,  opBlank:true,  compare:true}
   ];
@@ -1634,12 +1558,16 @@
 
   function secSummary(s){
     const lk = Engine.LOCKED_SHAPE[s.key];
-    if(lk) return [s.N + '以内', opsLabel(s.ops), '固定 左' + lk.maxL + '右' + lk.maxR].join(' · ');
+    if(lk){
+      const locked = [s.N + '以内', opsLabel(s.ops), '固定 左' + lk.maxL + '右' + lk.maxR];
+      if(s.opBlank) locked.push('运算符可空');
+      return locked.join(' · ');
+    }
     const bits = [s.N + '以内', opsLabel(s.ops), '左' + s.maxL + '右' + s.maxR];
     bits.push(s.randomN ? '随机个数' : '固定个数');
     bits.push(s.mixed ? '运算符混合' : '单一运算符');
-    if(s.compare) bits.push('对比关系填空');
-    else if(s.opBlank) bits.push('运算符可空');
+    if(s.opBlank) bits.push('运算符可空');
+    if(s.key === 'extend') bits.push(s.compare ? '关系符号' : '开放题');
     return bits.join(' · ');
   }
 
@@ -1699,11 +1627,10 @@
 
     renderModalToggles();
 
-    // 形态锁死的章节只保留数值范围与运算符
+    // 形态锁死的章节只保留数值范围、运算符和选项
     const fixed = !!Engine.LOCKED_SHAPE[d.key];
     $('#mdRowL').classList.toggle('hide', fixed);
     $('#mdRowR').classList.toggle('hide', fixed);
-    $('#mdRowT').classList.toggle('hide', fixed);
   }
 
   // 范围弹窗里的推荐题量提示
@@ -1716,10 +1643,12 @@
 
   function renderModalToggles(){
     const d = mDraft; if(!d) return;
-    // 比较题里没有运算符空位，勾了"对比关系填空"就把该选项收起来
-    const list = [['randomN','个数随机'],['mixed','混合运算符']];
-    if(!d.compare) list.push(['opBlank','运算符填空']);
-    list.push(['compare','对比关系填空']);
+    // 关系符号（＞＜＝）是拓展练习的独立选项，与运算符填空分开
+    const fixed = !!Engine.LOCKED_SHAPE[d.key];
+    const list = [];
+    if(!fixed) list.push(['randomN','个数随机'], ['mixed','混合运算符']);
+    list.push(['opBlank','运算符填空']);
+    if(d.key === 'extend') list.push(['compare','关系符号']);
     $('#mdTgs').innerHTML = list.map(t =>
       '<button class="chip' + (d[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('');
   }
@@ -1730,7 +1659,9 @@
     if(e.target.id === 'mdOk'){
       const sec = state.sections.find(x => x.key === mKey);
       if(sec){
-        const keys = Engine.LOCKED_SHAPE[mKey] ? ['N'] : ['N','maxL','maxR','randomN','mixed','opBlank','compare'];
+        const keys = Engine.LOCKED_SHAPE[mKey]
+          ? ['N','opBlank']
+          : ['N','maxL','maxR','randomN','mixed','opBlank','compare'];
         keys.forEach(k => { sec[k] = mDraft[k]; });
         sec.ops = mDraft.ops.slice();
         sec.count = mDraft.count;      // 范围切换时套用的推荐题量
@@ -1761,8 +1692,7 @@
     if(btn.dataset.t){
       const k = btn.dataset.t;
       mDraft[k] = !mDraft[k];
-      if(k === 'compare'){ renderModalToggles(); }      // 会改变可选项数量
-      else btn.classList.toggle('on', mDraft[k]);
+      btn.classList.toggle('on', mDraft[k]);
       return;
     }
   });
@@ -2205,12 +2135,17 @@
   }
 
   function tipOf(sec){
-    if(sec.key === 'basic') return '在括号里填上合适的数';
+    if(sec.key === 'basic') return sec.opBlank ? '在括号里填数、○ 里填运算符' : '在括号里填上合适的数';
     if(sec.key === 'solid') return sec.opBlank ? '在括号里填数、○ 里填运算符' : '在括号里填上合适的数';
     // extend
-    if(sec.compare) return '○ 里填 ＞＜＝，括号填数、实线圆圈填运算符；已印符号的题自由填数';
-    if(sec.opBlank) return '开放题：括号、○ 里自己设计填法，答案不唯一';
-    return '在括号里填上合适的数';
+    if(sec.compare){
+      return sec.opBlank
+        ? '○ 里填 ＞＜＝，括号填数、实线圆圈填运算符；已印符号的题自由填数'
+        : '○ 里填 ＞＜＝，括号填数；已印符号的题自由填数';
+    }
+    return sec.opBlank
+      ? '开放题：括号、○ 里自己设计填法，答案不唯一'
+      : '开放题：括号里自己设计填法，答案不唯一';
   }
 
   const ROMAN = {basic:'一', solid:'二', extend:'三'};
@@ -2228,6 +2163,7 @@
   function pageHTML(page, i, totalPages, cfg, title, fill){
     const meta = '<div class="p-meta">'
       + '<span>姓名 <i class="u"></i></span>'
+      + '<span>5分答 <i class="u s"></i> 题</span>'
       + '<span>用时 <i class="u s"></i></span>'
       + '<span>得分 <i class="u s"></i></span>'
       + '</div>';
@@ -2320,473 +2256,6 @@
   }
 
   let lastPages = [];
-
-  /* ---------------- 拍照批改：AI 识别手写 + 本地答案比对 ---------------- */
-  const GR_MAX_SIDE = 2800;
-  const gradeState = { file:null, previewUrl:'', result:null, showAll:false, busy:false, checking:false, model:'' };
-
-  /* ---------------- 识别模型目录：搜索 + 分页懒加载 ---------------- */
-  const MODEL_FALLBACK = [
-    { provider:'dashscope', ref:'dashscope/qwen3.8-flash', model:'qwen3.8-flash', providerLabel:'阿里云百炼', family:'Qwen', input:['text','image','video'], output:['text'], quota:true, gradable:true, available:true },
-    { provider:'dashscope', ref:'dashscope/deepseek-v4.1-flash', model:'deepseek-v4.1-flash', providerLabel:'阿里云百炼', family:'DeepSeek', input:['text','image'], output:['text'], quota:true, gradable:true, available:true },
-    { provider:'dashscope', ref:'dashscope/qwen4-max', model:'qwen4-max', providerLabel:'阿里云百炼', family:'Qwen', input:['text','image','video'], output:['text'], quota:true, gradable:true, available:true }
-  ];
-  const MODEL_PAGE_SIZE = 12;
-  const modelState = { all:[], filtered:[], shown:0, loaded:false, loading:false };
-
-  function modelTags(m){
-    const tags = [];
-    const input = Array.isArray(m.input) ? m.input : [];
-    if(input.includes('image')) tags.push(['图片','img']);
-    if(input.includes('video')) tags.push(['视频','vid']);
-    if(m.kind === 'ocr') tags.push(['OCR','ocr']);
-    if(!input.includes('image')) tags.push(['纯文本','']);
-    if(m.gradable === false) tags.push(['不可批改','no']);
-    return tags;
-  }
-
-  function modelItemEl(m){
-    const ref = m.ref || m.id;
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'model-item' + (gradeState.model === ref ? ' active' : '') + (m.gradable === false || m.available === false ? ' no' : '');
-    const left = document.createElement('span');
-    left.className = 'model-left';
-    const name = document.createElement('span');
-    name.className = 'model-name';
-    name.textContent = m.model || m.id;
-    left.appendChild(name);
-    const note = document.createElement('span');
-    note.className = 'model-note';
-    note.textContent = [m.providerLabel || m.provider, m.note].filter(Boolean).join(' · ');
-    left.appendChild(note);
-    btn.appendChild(left);
-    const tags = document.createElement('span');
-    tags.className = 'model-tags';
-    if(m.available === false) tags.appendChild(tagEl('未配置 Key','no'));
-    modelTags(m).forEach(([text, cls]) => tags.appendChild(tagEl(text, cls)));
-    btn.appendChild(tags);
-    btn.addEventListener('click', () => {
-      if(m.available === false){
-        showGradeStatus('该平台未配置 API Key，请先在 Vercel 环境变量里配置。', true);
-        return;
-      }
-      if(m.gradable === false){
-        showGradeStatus(m.note || '该模型不能用于批改。', true);
-        return;
-      }
-      chooseModel(ref, m.model || m.id);
-    });
-    return btn;
-  }
-
-  function tagEl(text, cls){
-    const t = document.createElement('span');
-    t.className = 'mtag' + (cls ? ' ' + cls : '');
-    t.textContent = text;
-    return t;
-  }
-
-  function renderModelPage(){
-    const list = $('#gradeModelList');
-    const total = modelState.filtered.length;
-    if(!total){
-      list.innerHTML = '<div class="model-more">没有匹配的模型，可在下方手动输入模型 ID</div>';
-      $('#gradeModelMore').hidden = true;
-      return;
-    }
-    const batch = modelState.filtered.slice(modelState.shown, modelState.shown + MODEL_PAGE_SIZE);
-    batch.forEach(m => list.appendChild(modelItemEl(m)));
-    modelState.shown += batch.length;
-    $('#gradeModelMore').hidden = modelState.shown >= total;
-  }
-
-  function filterModels(){
-    const q = String($('#gradeModelSearch').value || '').trim().toLowerCase();
-    modelState.filtered = modelState.all.filter(m => {
-      const s = [m.model || m.id, m.ref, m.provider, m.providerLabel, m.family, m.note]
-        .filter(Boolean).join(' ').toLowerCase();
-      return !q || s.includes(q);
-    });
-    modelState.shown = 0;
-    $('#gradeModelList').innerHTML = '';
-    renderModelPage();
-  }
-
-  async function loadModelCatalog(){
-    if(modelState.loading || modelState.loaded) return;
-    modelState.loading = true;
-    try{
-      const res = await fetch('/api/catalog', { headers:{ 'Accept':'application/json' } });
-      const data = await res.json();
-      modelState.all = (data && Array.isArray(data.models) && data.models.length)
-        ? data.models : MODEL_FALLBACK.slice();
-    }catch(e){
-      modelState.all = MODEL_FALLBACK.slice();
-    }
-    modelState.loaded = true;
-    modelState.loading = false;
-    filterModels();
-  }
-
-  async function toggleModelPanel(){
-    const panel = $('#gradeModelPanel');
-    if(!panel) return;
-    if(panel.classList.contains('show')){ panel.classList.remove('show'); return; }
-    panel.classList.add('show');
-    if(!modelState.loaded) await loadModelCatalog();
-    else filterModels();
-    setTimeout(() => { const s = $('#gradeModelSearch'); if(s) s.focus(); }, 0);
-  }
-
-  function chooseModel(ref, label){
-    gradeState.model = ref || '';
-    const btn = $('#gradeModelBtn');
-    if(btn) btn.textContent = ref ? (label || ref) : '自动选择（推荐）';
-    const panel = $('#gradeModelPanel');
-    if(panel) panel.classList.remove('show');
-    showGradeStatus('');
-  }
-
-  function gradeSideText(side, fill){
-    return side.toks.map(t => {
-      if(t.blank) return fill ? (t.t === 'op' ? (SYM[t.v] || t.v) : String(t.v)) : (t.t === 'op' ? '○' : '( )');
-      return t.t === 'op' ? (SYM[t.v] || t.v) : String(t.v);
-    }).join(' ');
-  }
-
-  function gradeExpr(it, fill){
-    const mid = it.kind === 'compare' ? (fill ? (SYM[it.ans] || it.ans) : '○') : '=';
-    return gradeSideText(it.L, fill) + ' ' + mid + ' ' + gradeSideText(it.R, fill);
-  }
-
-  function gradeBlanks(it){
-    const arr = [];
-    [it.L, it.R].forEach(side => (side && side.toks || []).forEach(t => {
-      if(t.blank) arr.push({ kind:t.t === 'op' ? 'op' : 'num', correct:String(t.v) });
-    }));
-    if(it.kind === 'compare'){
-      arr.push({ kind:'cmp', correct:String(it.ans) });
-    } else if(it.kind === 'operator' && !arr.some(b => b.kind === 'op')){
-      arr.push({ kind:'op', correct:String(it.ans) });
-    }
-    return arr;
-  }
-
-  function buildGradeKey(pageIdx){
-    const page = lastPages[pageIdx];
-    if(!page || !page.sections) return [];
-    const out = [];
-    page.sections.forEach(sec => {
-      sec.items.forEach((it, i) => {
-        const open = it.ans === '开放' || it.kind === 'create';
-        out.push({
-          no: it.no || (out.length + 1),
-          section: sec.name,
-          expr: gradeExpr(it, false),
-          answer: gradeExpr(it, true),
-          blanks: gradeBlanks(it),
-          open
-        });
-      });
-    });
-    return out;
-  }
-
-  function showGradeStatus(text, kind){
-    const el = $('#gradeStatus');
-    if(!el) return;
-    el.textContent = text || '';
-    el.classList.toggle('show', !!text);
-    el.classList.toggle('err', kind === true || kind === 'err');
-    el.classList.toggle('warn', kind === 'warn');
-  }
-
-  function openGrade(){
-    const modal = $('#gradeModal');
-    if(!modal) return;
-    gradeState.result = null;
-    gradeState.showAll = false;
-    $('#gradeResult').innerHTML = '';
-    showGradeStatus('');
-    const mp = $('#gradeModelPanel');
-    if(mp) mp.classList.remove('show');
-    const sel = $('#gradePage');
-    if(lastPages.length){
-      sel.innerHTML = lastPages.map((p, i) => '<option value="' + i + '">第 ' + (i + 1) + ' 页</option>').join('');
-      sel.value = String(Math.max(0, Math.min(state.pageIdx, lastPages.length - 1)));
-    } else {
-      sel.innerHTML = '';
-    }
-    modal.classList.remove('hide');
-    document.body.classList.add('lock');
-    if(!lastPages.length) showGradeStatus('当前还没有题目，请先设置章节与题量。', true);
-    setTimeout(() => { const p = $('#gradePick'); if(p) p.focus(); }, 0);
-  }
-
-  function closeGrade(){
-    const modal = $('#gradeModal');
-    if(!modal) return;
-    modal.classList.add('hide');
-    document.body.classList.remove('lock');
-  }
-
-  function loadGradeImage(file){
-    return new Promise((resolve, reject) => {
-      const url = URL.createObjectURL(file);
-      const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
-      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('照片无法读取，请换一张 JPG/PNG 照片。')); };
-      img.src = url;
-    });
-  }
-
-  async function compressGradeImage(file){
-    const img = await loadGradeImage(file);
-    const w = img.naturalWidth || img.width;
-    const h = img.naturalHeight || img.height;
-    if(!w || !h) throw new Error('照片尺寸异常，请重新拍摄。');
-    const scale = Math.min(1, GR_MAX_SIDE / Math.max(w, h));
-    const cw = Math.max(1, Math.round(w * scale));
-    const ch = Math.max(1, Math.round(h * scale));
-    const cv = document.createElement('canvas');
-    cv.width = cw; cv.height = ch;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.drawImage(img, 0, 0, cw, ch);
-    let out = cv.toDataURL('image/jpeg', 0.85);
-    // Vercel 请求体约 4.5MB；过大时再降一档，避免上传被平台直接拒绝
-    if(out.length > 3_800_000){
-      const cw2 = Math.max(1, Math.round(cw * 0.8));
-      const ch2 = Math.max(1, Math.round(ch * 0.8));
-      const cv2 = document.createElement('canvas');
-      cv2.width = cw2; cv2.height = ch2;
-      const ctx2 = cv2.getContext('2d');
-      ctx2.fillStyle = '#fff';
-      ctx2.fillRect(0, 0, cw2, ch2);
-      ctx2.drawImage(cv, 0, 0, cw2, ch2);
-      out = cv2.toDataURL('image/jpeg', 0.78);
-    }
-    return out;
-  }
-
-  function setGradeFile(file){
-    if(!file) return;
-    if(!/^image\//.test(file.type || '')){
-      showGradeStatus('请选择图片文件。', true);
-      return;
-    }
-    if(gradeState.previewUrl) URL.revokeObjectURL(gradeState.previewUrl);
-    gradeState.file = file;
-    gradeState.previewUrl = URL.createObjectURL(file);
-    gradeState.result = null;
-    $('#gradePreview').src = gradeState.previewUrl;
-    $('#gradePreview').classList.add('show');
-    $('#gradeShot').classList.add('has-img');
-    $('#gradePickText').textContent = '重新拍照或选择其他照片';
-    $('#gradeResult').innerHTML = '';
-    showGradeStatus('');
-  }
-
-  function gradeAnsText(arr, emptyText){
-    if(!arr || !arr.length) return emptyText || '（未识别）';
-    return arr.map(x => {
-      const s = String(x);
-      return s === '*' ? '×' : (s === '/' ? '÷' : s);
-    }).join(' / ');
-  }
-
-  function renderGradeResult(){
-    const data = gradeState.result;
-    const box = $('#gradeResult');
-    if(!data || !box) return;
-    const s = data.summary || {};
-    const rows = data.rows || [];
-    const shown = rows.filter(r => gradeState.showAll || r.status === 'wrong' || r.status === 'uncertain');
-
-    let html = '<div class="gsum">'
-      + '得分 <b>' + (s.accuracy == null ? 0 : s.accuracy) + '%</b>'
-      + '<span class="ok">正确 ' + (s.correct || 0) + '</span>'
-      + '<span class="bad">错误 ' + (s.wrong || 0) + '</span>'
-      + '<span class="warn">存疑 ' + (s.uncertain || 0) + '</span>'
-      + '<span>已判 ' + ((s.correct || 0) + (s.wrong || 0)) + ' 题</span>'
-      + '<span>开放题 ' + (s.open || 0) + ' 道未计分</span>'
-      + '</div>';
-
-    if(!shown.length){
-      html += '<div class="gempty">' + ((s.wrong || 0) + (s.uncertain || 0) ? '没有需要列出的错题。' : '没有发现错题。') + '</div>';
-    } else {
-      html += '<div class="gwrap"><table class="gtable"><thead><tr>'
-        + '<th>题号</th><th>题目</th><th>孩子答案</th><th>正确答案</th><th>判定</th>'
-        + '</tr></thead><tbody>';
-      shown.forEach(r => {
-        const st = r.status;
-        const tag = st === 'wrong' ? '<span class="gtag bad">错</span>'
-          : st === 'uncertain' ? '<span class="gtag warn">存疑</span>'
-          : st === 'open' ? '<span class="gtag open">开放</span>'
-          : '<span class="gtag ok">对</span>';
-        const trCls = st === 'wrong' ? ' class="is-bad"' : (st === 'uncertain' ? ' class="is-warn"' : '');
-        const correct = st === 'open' ? ('参考：' + gradeAnsText(r.correct)) : gradeAnsText(r.correct);
-        html += '<tr' + trCls + '>'
-          + '<td class="cno">' + esc(r.no == null ? '' : r.no) + '</td>'
-          + '<td class="cex">' + esc(r.expr || '') + '</td>'
-          + '<td class="cans">' + esc(gradeAnsText(r.student)) + '</td>'
-          + '<td class="cans">' + esc(correct) + '</td>'
-          + '<td class="cst">' + tag + '</td>'
-          + '</tr>';
-      });
-      html += '</tbody></table></div>';
-    }
-
-    html += '<label class="gshow"><input type="checkbox" id="gradeShowAll"' + (gradeState.showAll ? ' checked' : '') + '> 显示全部题目（含答对与开放题）</label>';
-    box.innerHTML = html;
-    const cb = $('#gradeShowAll');
-    if(cb) cb.addEventListener('change', () => { gradeState.showAll = cb.checked; renderGradeResult(); });
-  }
-
-  async function startGrade(){
-    if(gradeState.busy) return;
-    if(!gradeState.file){ showGradeStatus('请先拍照或选择试卷照片。', true); return; }
-    const pageIdx = parseInt($('#gradePage').value, 10) || 0;
-    const questions = buildGradeKey(pageIdx);
-    if(!questions.length){ showGradeStatus('当前页没有可批改的题目。', true); return; }
-
-    const btn = $('#gradeStart');
-    gradeState.busy = true;
-    btn.disabled = true;
-    btn.textContent = '正在批改…';
-    $('#gradeResult').innerHTML = '';
-
-    try{
-      showGradeStatus('正在压缩照片…');
-      const image = await compressGradeImage(gradeState.file);
-      showGradeStatus('正在识别手写答案，请稍候（约 10～30 秒）…');
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 90000);
-      let res;
-      try{
-        res = await fetch('/api/grade', {
-          method:'POST',
-          headers:{ 'Content-Type':'application/json' },
-          body: JSON.stringify({
-            image,
-            questions,
-            model: gradeState.model || undefined,
-            meta:{ page:pageIdx + 1, seed:state.seed, title:state.title || autoTitle() }
-          }),
-          signal:ctrl.signal
-        });
-      } finally {
-        clearTimeout(timer);
-      }
-      let data = null;
-      try{ data = await res.json(); }catch(e){}
-      if(!res.ok){
-        const msg = (data && (data.error || data.detail)) || ('批改接口失败（' + res.status + '）');
-        const detail = data && data.detail && data.detail !== msg ? ' ' + data.detail : '';
-        throw new Error(msg + detail);
-      }
-      if(!data || !Array.isArray(data.rows)) throw new Error('批改接口返回格式异常。');
-      gradeState.result = data;
-      gradeState.showAll = false;
-      renderGradeResult();
-      showGradeStatus(data.warning || '', data.warning ? 'warn' : '');
-    }catch(err){
-      const msg = (err && err.name === 'AbortError')
-        ? '批改超时，请检查网络后重试。'
-        : ((err && err.message) || '批改失败。');
-      const hint = (/404|接口|Failed|fetch/i.test(msg))
-        ? ' 需要部署到 Vercel 并配置 DASHSCOPE_API_KEY。'
-        : '';
-      showGradeStatus(msg + hint, true);
-    }finally{
-      gradeState.busy = false;
-      btn.disabled = false;
-      btn.textContent = '开始批改';
-    }
-  }
-
-  async function checkGradeService(){
-    const btn = $('#gradeCheck');
-    if(!btn || gradeState.checking) return;
-    gradeState.checking = true;
-    btn.disabled = true;
-    btn.textContent = '检查中…';
-    showGradeStatus('正在检查 Key 与模型连通性，请稍候（最多约 15 秒）…');
-    try{
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 40000);
-      let res;
-      try{
-        res = await fetch('/api/health' + (gradeState.model ? '?model=' + encodeURIComponent(gradeState.model) : ''), { signal:ctrl.signal, headers:{ 'Accept':'application/json' } });
-      } finally {
-        clearTimeout(timer);
-      }
-      let data = null;
-      try{ data = await res.json(); }catch(e){}
-      if(!res.ok || !data){
-        const msg = (data && (data.error || data.detail)) || ('检查接口失败（' + res.status + '）。');
-        const hint = (res.status === 404 || /404|Failed|fetch/i.test(msg))
-          ? ' 需要部署到 Vercel 后才能使用检查功能。' : '';
-        showGradeStatus(msg + hint, true);
-        return;
-      }
-      const lines = [data.conclusion || (data.ok ? 'Key 可用。' : '检查未通过。')];
-      if(data.providers){
-        const names = data.providers.filter(p => p.configured).map(p => p.label);
-        lines.push('已配置平台：' + (names.join('、') || '无'));
-      }
-      (data.models || []).forEach(m => {
-        lines.push((m.ok ? '✓ ' : '✗ ') + m.model + '：' + (m.text || ''));
-      });
-      if(data.truncated) lines.push(data.truncated);
-      showGradeStatus(lines.join('\n'), data.ok ? '' : true);
-    }catch(err){
-      const msg = (err && err.name === 'AbortError')
-        ? '检查超时，请检查网络后重试。'
-        : ((err && err.message) || '检查失败。');
-      showGradeStatus(msg, true);
-    }finally{
-      gradeState.checking = false;
-      btn.disabled = false;
-      btn.textContent = '检查连接';
-    }
-  }
-
-  $('#btnGrade').addEventListener('click', openGrade);
-  $('#mGrade').addEventListener('click', openGrade);
-  $('#gradeClose').addEventListener('click', closeGrade);
-  $('#gradeMask').addEventListener('click', closeGrade);
-  $('#gradePick').addEventListener('click', () => $('#gradeFile').click());
-  $('#gradeFile').addEventListener('change', e => {
-    const f = e.target.files && e.target.files[0];
-    if(f) setGradeFile(f);
-    e.target.value = '';
-  });
-  $('#gradeStart').addEventListener('click', startGrade);
-  $('#gradeCheck').addEventListener('click', checkGradeService);
-  $('#gradeModelBtn').addEventListener('click', toggleModelPanel);
-  $('#gradeModelAuto').addEventListener('click', () => chooseModel(''));
-  $('#gradeModelSearch').addEventListener('input', filterModels);
-  $('#gradeModelMore').addEventListener('click', renderModelPage);
-  $('#gradeModelList').addEventListener('scroll', e => {
-    const el = e.currentTarget;
-    if(el.scrollTop + el.clientHeight >= el.scrollHeight - 24) renderModelPage();
-  });
-  $('#gradeModelUse').addEventListener('click', () => {
-    const v = String($('#gradeModelCustom').value || '').trim();
-    if(!v){ showGradeStatus('请输入模型 ID。', true); return; }
-    const ref = v.includes('/') ? v : 'dashscope/' + v;
-    chooseModel(ref, ref);
-    $('#gradeModelCustom').value = '';
-  });
-  $('#gradePage').addEventListener('change', () => {
-    if(gradeState.busy) return;
-    gradeState.result = null;
-    $('#gradeResult').innerHTML = '';
-    showGradeStatus('');
-  });
 
   /* ---------------- 手机端缩放/平移视图 ---------------- */
   let viewK = 1, viewTx = 0, viewTy = 0;
@@ -3231,6 +2700,7 @@
   /* ---------------- 本地存储：设置记忆 + 历史存档 ---------------- */
   const LS_SET = 'mathws.settings.v1', LS_ARC = 'mathws.archives.v1';
   const LS_COUNTS = 'mathws.counts.v3';   // 默认题量升级标记：只迁移一次
+  const LS_PREFS = 'mathws.prefs.v2';     // 范围 20 以内 + 运算符填空默认开：只迁移一次
   const SEC_KEYS = ['count','N','ops','maxL','maxR','randomN','mixed','opBlank','compare'];
   function lsRead(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
   function lsWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -3277,6 +2747,25 @@
       o.sections.every(s => s && d[s.key] != null && (s.count | 0) === d[s.key]));
     if(isOldDefault) o.sections.forEach(s => { s.count = newCount[s.key]; });
     try { localStorage.setItem(LS_COUNTS, '1'); } catch(e){}
+    return o;
+  }
+
+  // 一次性迁移：已保存范围统一改成 20 以内，基础/巩固默认勾选运算符填空。
+  // 标记无论有没有旧设置都写入，避免用户首次打开后改的范围下次刷新又被覆盖。
+  function migratePrefs(o){
+    try { if(localStorage.getItem(LS_PREFS)) return o; } catch(e){}
+    if(o && Array.isArray(o.sections)){
+      o.sections.forEach(s => {
+        if(!s) return;
+        // 旧范围如果还是该范围的推荐题量，一并换成 20 以内的推荐题量；自定义题量保留
+        const oldRec = COUNT_PRESETS[String(s.N)];
+        const newRec = COUNT_PRESETS['20'];
+        if(oldRec && newRec && s.count === oldRec[s.key]) s.count = newRec[s.key];
+        s.N = 20;
+        if(s.key === 'basic' || s.key === 'solid') s.opBlank = true;
+      });
+    }
+    try { localStorage.setItem(LS_PREFS, '1'); } catch(e){}
     return o;
   }
 
@@ -3470,7 +2959,8 @@
     syncControls();
   }
 
-  applySnapshot(migrateDefaultCounts(lsRead(LS_SET, null)));   // 先恢复上次的设置（localStorage）
+  applySnapshot(migratePrefs(migrateDefaultCounts(lsRead(LS_SET, null))));   // 先恢复上次的设置（localStorage）
+  state.date = todayText();              // 刷新一律回到今天，仍可在面板里手动修改
   applyQuery();                          // URL 参数优先级更高（N 已在内部限制为 99）
   buildSecList();
   syncControls();
