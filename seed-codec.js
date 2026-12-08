@@ -1,7 +1,7 @@
 /*
  * 种子编解码：W2 = 设置代码 + 随机号 + 校验
- * 设置代码优先使用 worksheet-data.js 中的 1 位预设代码；
- * 自定义设置退回 17 位完整设置段。兼容旧版 W1 完整种子和纯数字种子。
+ * 标准 100 题卷使用固定 2 位短码；其他设置退回 17 位完整设置段。
+ * 兼容旧版 1 位预设短码、W1 完整种子和纯数字种子。
  */
 (function(){
   'use strict';
@@ -9,11 +9,13 @@
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const V1 = 'W1', V2 = 'W2';
   const SETTINGS_LEN = 17;
+  const SHORT_SETTINGS_LEN = 2;
   const RANDOM_LEN = 7;
   const CHECK_LEN_W1 = 3;
   const CHECK_LEN_W2 = 2;
   const TOTAL_W1 = SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W1;
-  const TOTAL_W2_SHORT = 1 + RANDOM_LEN + CHECK_LEN_W2;
+  const TOTAL_W2_LEGACY_SHORT = 1 + RANDOM_LEN + CHECK_LEN_W2;
+  const TOTAL_W2_SHORT = SHORT_SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W2;
   const TOTAL_W2_FULL = SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W2;
 
   const SECTION_KEYS = ['basic','solid','extend'];
@@ -123,17 +125,12 @@
   }
 
   let presetSource = null;
-  let presetByBits = null;
   let presetByCode = null;
   function preparePresets(presets){
     if(presetSource === presets) return;
     presetSource = presets;
-    presetByBits = new Map();
     presetByCode = new Map();
-    (presets || []).forEach(p => {
-      presetByBits.set(packSettings(p).toString(), p);
-      presetByCode.set(p.code, p);
-    });
+    (presets || []).forEach(p => presetByCode.set(p.code, p));
   }
 
   function clonePreset(p){
@@ -143,18 +140,112 @@
     };
   }
 
-  function build(data, presets){
+  const SHAPE_KEYS = ['maxL','maxR','randomN','mixed','opBlank','compare'];
+
+  // 标准 100 题卷 -> 固定 2 位短码；不满足条件返回 null（走 17 位完整设置段）
+  function encodeShortSettings(data, shortMap){
+    if(!shortMap) return null;
+    const templates = shortMap.countTemplates || [];
+    const ranges = shortMap.ranges || [];
+    const opsList = shortMap.ops || [];
+    const defaults = shortMap.sectionDefaults || {};
+    if(!templates.length || !ranges.length || !opsList.length) return null;
+
+    const src = data || {};
+    if(clampInt(src.pages | 0 || 1, 1, 5) !== 1) return null;
+
+    const sections = src.sections || [];
+    const find = key => sections.find(x => x && x.key === key);
+    const b = find('basic'), s = find('solid'), e = find('extend');
+    if(!b || !s || !e || b.on === false) return null;
+
+    const ti = templates.findIndex(t =>
+      (b.count | 0) === t.basic &&
+      (s.count | 0) === t.solid &&
+      (e.count | 0) === t.extend &&
+      (s.on !== false) === !!t.solidOn &&
+      (e.on !== false) === !!t.extendOn
+    );
+    if(ti < 0) return null;
+
+    const N = clampInt(b.N | 0, 2, 99);
+    const ri = ranges.indexOf(N);
+    if(ri < 0 || (s.N | 0) !== N || (e.N | 0) !== N) return null;
+
+    const mask = opsToMask(b.ops);
+    if(opsToMask(s.ops) !== mask || opsToMask(e.ops) !== mask) return null;
+    const oi = opsList.findIndex(o => opsToMask(o) === mask);
+    if(oi < 0) return null;
+
+    const pairs = [['basic', b], ['solid', s], ['extend', e]];
+    for(const [key, section] of pairs){
+      const d = defaults[key];
+      if(!d) return null;
+      for(const k of SHAPE_KEYS){
+        if(k === 'maxL' || k === 'maxR'){
+          if((section[k] | 0) !== d[k]) return null;
+        }else if((section[k] !== false) !== !!d[k]){
+          return null;
+        }
+      }
+    }
+
+    let idx = ti;
+    idx = idx * ranges.length + ri;
+    idx = idx * opsList.length + oi;
+    return encodeBase32(BigInt(idx), SHORT_SETTINGS_LEN);
+  }
+
+  function decodeShortSettings(token, shortMap){
+    if(!shortMap) return null;
+    const templates = shortMap.countTemplates || [];
+    const ranges = shortMap.ranges || [];
+    const opsList = shortMap.ops || [];
+    const defaults = shortMap.sectionDefaults || {};
+    if(!templates.length || !ranges.length || !opsList.length) return null;
+
+    const bits = decodeBase32(token);
+    if(bits === null) return null;
+    const idx = Number(bits);
+    if(!Number.isSafeInteger(idx)) return null;
+    if(idx < 0 || idx >= templates.length * ranges.length * opsList.length) return null;
+
+    let rest = idx;
+    const oi = rest % opsList.length; rest = Math.floor(rest / opsList.length);
+    const ri = rest % ranges.length; rest = Math.floor(rest / ranges.length);
+    const ti = rest;
+    if(ti >= templates.length) return null;
+
+    const t = templates[ti];
+    const N = ranges[ri];
+    const ops = (opsList[oi] || []).slice();
+    if(!ops.length) return null;
+
+    const mk = (key, count, on) => Object.assign(
+      { key, on, count, N, ops: ops.slice() },
+      defaults[key] || {}
+    );
+    return {
+      pages: 1,
+      sections: [
+        mk('basic', t.basic, true),
+        mk('solid', t.solid, !!t.solidOn),
+        mk('extend', t.extend, !!t.extendOn)
+      ]
+    };
+  }
+
+  function build(data, presets, shortMap){
     preparePresets(presets);
     const src = data || {};
-    const bits = packSettings(src);
-    const preset = presetByBits.get(bits.toString());
-    const token = preset ? preset.code : encodeBase32(bits, SETTINGS_LEN);
+    const shortToken = encodeShortSettings(src, shortMap);
+    const token = shortToken || encodeBase32(packSettings(src), SETTINGS_LEN);
     const randomCode = encodeBase32(BigInt((Number(src.seed) || 0) >>> 0), RANDOM_LEN);
     const checkCode = encodeBase32(BigInt(checksum10(V2 + token + randomCode)), CHECK_LEN_W2);
     return V2 + '-' + token + '-' + randomCode + '-' + checkCode;
   }
 
-  function parse(value, presets){
+  function parse(value, presets, shortMap){
     if(value == null) return null;
     preparePresets(presets);
     let raw = String(value).trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -186,9 +277,10 @@
 
     if(raw.indexOf(V2) !== 0) return null;
     const body = raw.slice(V2.length);
-    if(body.length !== TOTAL_W2_SHORT && body.length !== TOTAL_W2_FULL) return null;
+    const legacyShort = body.length === TOTAL_W2_LEGACY_SHORT;
     const short = body.length === TOTAL_W2_SHORT;
-    const tokenLen = short ? 1 : SETTINGS_LEN;
+    if(!legacyShort && !short && body.length !== TOTAL_W2_FULL) return null;
+    const tokenLen = legacyShort ? 1 : (short ? SHORT_SETTINGS_LEN : SETTINGS_LEN);
     const token = body.slice(0, tokenLen);
     const randomCode = body.slice(tokenLen, tokenLen + RANDOM_LEN);
     const checkCode = body.slice(tokenLen + RANDOM_LEN);
@@ -198,11 +290,17 @@
     if(rBits >= (1n << 32n)) return null;
     if(Number(cBits) !== checksum10(V2 + token + randomCode)) return null;
 
-    if(short){
+    if(legacyShort){
       const preset = presetByCode.get(token);
       if(!preset) return null;
       const cloned = clonePreset(preset);
       return { kind:'full', pages: cloned.pages, sections: cloned.sections, seed: Number(rBits) >>> 0, version:2, preset: preset.code };
+    }
+
+    if(short){
+      const decoded = decodeShortSettings(token, shortMap);
+      if(!decoded) return null;
+      return { kind:'full', pages: decoded.pages, sections: decoded.sections, seed: Number(rBits) >>> 0, version:2 };
     }
 
     const sBits = decodeBase32(token);
@@ -211,5 +309,41 @@
     return { kind:'full', pages: unpacked.pages, sections: unpacked.sections, seed: Number(rBits) >>> 0, version:2 };
   }
 
-  window.SeedCodec = { build, parse };
+  function split(value){
+    if(value == null) return null;
+    let raw = String(value).trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+    if(!raw) return null;
+    raw = raw.replace(/[IL]/g, '1').replace(/O/g, '0');
+
+    if(/^\d+$/.test(raw)) return { kind:'random', raw };
+
+    const valid = s => s.length > 0 && decodeBase32(s) !== null;
+
+    if(raw.indexOf(V1) === 0){
+      const body = raw.slice(V1.length);
+      if(body.length !== TOTAL_W1) return null;
+      const settings = body.slice(0, SETTINGS_LEN);
+      const random = body.slice(SETTINGS_LEN, SETTINGS_LEN + RANDOM_LEN);
+      const check = body.slice(SETTINGS_LEN + RANDOM_LEN);
+      if(!valid(settings) || !valid(random) || !valid(check)) return null;
+      return { kind:'full', version:V1, settings, random, check };
+    }
+
+    if(raw.indexOf(V2) === 0){
+      const body = raw.slice(V2.length);
+      const legacyShort = body.length === TOTAL_W2_LEGACY_SHORT;
+      const short = body.length === TOTAL_W2_SHORT;
+      if(!legacyShort && !short && body.length !== TOTAL_W2_FULL) return null;
+      const tokenLen = legacyShort ? 1 : (short ? SHORT_SETTINGS_LEN : SETTINGS_LEN);
+      const settings = body.slice(0, tokenLen);
+      const random = body.slice(tokenLen, tokenLen + RANDOM_LEN);
+      const check = body.slice(tokenLen + RANDOM_LEN);
+      if(!valid(settings) || !valid(random) || !valid(check)) return null;
+      return { kind:'full', version:V2, settings, random, check };
+    }
+
+    return null;
+  }
+
+  window.SeedCodec = { build, parse, split };
 })();

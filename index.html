@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>冒险岛班 算术练习卷生成器 · A4 可打印</title>
+<title>算术练习卷生成器 · A4 可打印</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -249,10 +249,21 @@
   }
   .seedin[readonly]{background:#f8fafc}
   .modal-box.seed-modal-box{width:min(380px,92vw)}
-  .seededit{
-    width:100%;font-family:Consolas,"Courier New",monospace;
-    font-size:12px;letter-spacing:.2px;
+  .seed-code{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+  .seed-part{
+    height:38px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;
+    color:#0f172a;font:600 13px/1 Consolas,"Courier New",monospace;
+    text-align:center;text-transform:uppercase;letter-spacing:.04em;
+    outline:none;min-width:0;padding:0 4px;
   }
+  .seed-part:focus{border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.14)}
+  .seed-part::placeholder{color:#cbd5e1;font-weight:400;letter-spacing:0;text-transform:none}
+  .seed-part.ver{width:36px}
+  .seed-part.set{width:30px;transition:width .12s ease}
+  .seed-part.rnd{width:78px}
+  .seed-part.chk{width:34px}
+  .seed-dash{color:#94a3b8;font-weight:700;line-height:1}
+  .seed-code-hint{font-size:10.5px;color:#94a3b8;line-height:1.5}
   .seed-preview{
     margin-top:10px;padding:8px 10px;border-radius:8px;background:#f8fafc;
     color:#64748b;font-size:11.5px;line-height:1.65;white-space:pre-line;word-break:break-all;
@@ -295,6 +306,13 @@
     box-shadow:0 3px 14px rgba(15,23,42,.14);display:flex;flex-direction:column;
     overflow:hidden;color:#0f172a;position:relative;
   }
+  /* A4 水印：真实 DOM + 内联 SVG，屏幕、打印、导出 PDF 都包含；位于内容下层
+     水印铺满整页，四角超出纸张边缘的文字由 overflow:hidden 自动裁切 */
+  .page-wm{
+    position:absolute;inset:0;width:100%;height:100%;
+    pointer-events:none;user-select:none;z-index:0;overflow:hidden;
+  }
+  .p-head,.sec,.p-foot{position:relative;z-index:1}
   .p-head{
     flex:0 0 auto;border-bottom:1.6px solid #0f172a;padding-bottom:1.2mm;margin-bottom:2mm;
     display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;
@@ -633,7 +651,7 @@
   <!-- ============ 参数面板 ============ -->
   <aside class="panel">
     <div class="brand">
-      <h1>冒险岛班 算术练习卷生成器</h1>
+      <h1>算术练习卷生成器</h1>
       <p>A4 · 每张最多 100 题 · 三节可独立配置数值范围与题型</p>
     </div>
 
@@ -669,6 +687,15 @@
             <small>括号、圆圈内用红色填入答案</small>
           </div>
           <button class="toggle" id="tgAns"></button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="sw">
+          <div class="txt">页面水印
+            <small>A4 纸显示「龙港市玄达科技」水印</small>
+          </div>
+          <button class="toggle" id="tgWm"></button>
         </div>
       </div>
 
@@ -778,11 +805,20 @@
   <div class="modal-box seed-modal-box">
     <div class="modal-hd">修改种子</div>
     <div class="modal-bd">
-      <div class="seed-edit-row">
-        <input type="text" class="textin seededit" id="seedEditInput"
-               spellcheck="false" autocomplete="off" maxlength="40"
-               placeholder="W1-设置段-随机段-校验段">
+      <div class="seed-code" id="seedCode">
+        <input type="text" class="seed-part ver" id="seedVer" maxlength="2"
+               autocomplete="off" spellcheck="false" placeholder="W2" aria-label="种子版本">
+        <span class="seed-dash">-</span>
+        <input type="text" class="seed-part set" id="seedSet" maxlength="17"
+               autocomplete="off" spellcheck="false" placeholder="设置" aria-label="设置代码">
+        <span class="seed-dash">-</span>
+        <input type="text" class="seed-part rnd" id="seedRand" maxlength="7"
+               autocomplete="off" spellcheck="false" placeholder="随机号" aria-label="随机段">
+        <span class="seed-dash">-</span>
+        <input type="text" class="seed-part chk" id="seedCheck" maxlength="3"
+               autocomplete="off" spellcheck="false" placeholder="校验" aria-label="校验段">
       </div>
+      <div class="seed-code-hint">版本 2 位 · 设置 2/17 位 · 随机 7 位 · 校验 2/3 位；满 100 题的标准配置用 2 位设置码，其余用 17 位</div>
       <div class="seed-preview" id="seedPreview"></div>
       <div class="seed-error hide" id="seedError">种子格式或校验不正确</div>
     </div>
@@ -1566,7 +1602,7 @@
   const SYM = {'+':'+', '-':'−', '*':'×', '/':'÷'};
 
   const DATA = window.WORKSHEET_DATA || {};
-  const CLASS_NAME = DATA.CLASS_NAME || '冒险岛班';
+  const WATERMARK_TEXT = DATA.WATERMARK_TEXT || '龙港市玄达科技';
   const DEFAULT_SEED = DATA.DEFAULT_SEED || 20261111;
   const SECTION_DEFS = DATA.SECTION_DEFS || [];
   const OP_LABEL = DATA.OP_LABEL || {'+':'＋','-':'－','*':'×','/':'÷'};
@@ -1575,6 +1611,7 @@
   const COUNT_PRESETS = DATA.COUNT_PRESETS || {};
   const SEC_COLS = DATA.SEC_COLS || { basic:5, solid:3, extend:2 };
   const SEED_PRESETS = DATA.SEED_PRESETS || [];
+  const SEED_SHORT = DATA.SEED_SHORT || null;
 
   function todayText(){
     const d = new Date();
@@ -1590,15 +1627,15 @@
   const state = {
     pages: 1, date: todayText(),
     sections: defaultSections(),
-    title:'', showAns:false, seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
+    title:'', showAns:false, watermark:true, seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
   };
 
   function buildSeedString(data){
     if(!window.SeedCodec) return '';
-    return window.SeedCodec.build(data || state, SEED_PRESETS);
+    return window.SeedCodec.build(data || state, SEED_PRESETS, SEED_SHORT);
   }
   function parseSeedString(value){
-    return window.SeedCodec ? window.SeedCodec.parse(value, SEED_PRESETS) : null;
+    return window.SeedCodec ? window.SeedCodec.parse(value, SEED_PRESETS, SEED_SHORT) : null;
   }
   function applySeedToState(parsed){
     if(!parsed) return false;
@@ -1965,6 +2002,7 @@
 
   /* ---------------- 其它控件 ---------------- */
   bindToggle($('#tgAns'),  'showAns', render);
+  bindToggle($('#tgWm'),   'watermark', render);
 
   function setPages(n){
     state.pages = Math.max(1, Math.min(5, n || 1));
@@ -1992,7 +2030,9 @@
   const inpDate = $('#inpDate');
   if(inpDate) inpDate.addEventListener('input', () => { state.date = inpDate.value.trim(); render(); });
   /* ---------------- 种子修改弹窗 ---------------- */
-  const seedModal = $('#seedModal'), seedEditInput = $('#seedEditInput'),
+  const seedModal = $('#seedModal'),
+        seedVer = $('#seedVer'), seedSet = $('#seedSet'),
+        seedRand = $('#seedRand'), seedCheck = $('#seedCheck'),
         seedPreview = $('#seedPreview'), seedError = $('#seedError'), seedOk = $('#seedOk');
   const SEC_NAME = { basic:'基础', solid:'巩固', extend:'拓展' };
 
@@ -2012,24 +2052,72 @@
     });
     return lines.join('\n');
   }
+
+  function normSeedPart(el){
+    let v = el.value.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
+    if(el === seedCheck){
+      const max = seedVer.value === 'W1' ? 3 : 2;
+      v = v.slice(0, max);
+    }
+    if(v !== el.value) el.value = v;
+  }
+  function syncSeedCheckLen(){
+    const max = seedVer.value === 'W1' ? 3 : 2;
+    seedCheck.maxLength = max;
+    if(seedCheck.value.length > max) seedCheck.value = seedCheck.value.slice(0, max);
+  }
+  function syncSeedSetWidth(){
+    const len = Math.max(2, Math.min(17, seedSet.value.length));
+    seedSet.style.width = 'calc(' + len + 'ch + 10px)';
+  }
+  function seedFromParts(){
+    const v = seedVer.value.trim(), s = seedSet.value.trim(),
+          r = seedRand.value.trim(), c = seedCheck.value.trim();
+    if(!v && !r && !c && /^\d+$/.test(s)) return s;
+    return v + '-' + s + '-' + r + '-' + c;
+  }
   function updateSeedPreview(){
-    const parsed = parseSeedString(seedEditInput.value);
+    const parsed = parseSeedString(seedFromParts());
     const ok = !!parsed;
     seedOk.disabled = !ok;
     seedError.classList.toggle('hide', ok);
     if(!parsed){ seedPreview.textContent = ''; return; }
     seedPreview.textContent = seedPreviewText(parsed);
   }
-  function openSeedModal(){
-    seedEditInput.value = buildSeedString();
+  function refreshSeedCode(){
+    syncSeedCheckLen();
+    syncSeedSetWidth();
     updateSeedPreview();
+  }
+  function fillSeedParts(seed){
+    const parts = (window.SeedCodec && SeedCodec.split) ? SeedCodec.split(seed) : null;
+    if(!parts){
+      seedVer.value = '';
+      seedSet.value = seed || '';
+      seedRand.value = '';
+      seedCheck.value = '';
+    }else if(parts.kind === 'random'){
+      seedVer.value = '';
+      seedSet.value = parts.raw;
+      seedRand.value = '';
+      seedCheck.value = '';
+    }else{
+      seedVer.value = parts.version;
+      seedSet.value = parts.settings;
+      seedRand.value = parts.random;
+      seedCheck.value = parts.check;
+    }
+    refreshSeedCode();
+  }
+  function openSeedModal(){
+    fillSeedParts(buildSeedString());
     seedModal.classList.remove('hide');
-    seedEditInput.focus();
-    seedEditInput.select();
+    seedSet.focus();
+    seedSet.select();
   }
   function closeSeedModal(){ seedModal.classList.add('hide'); }
   function applySeedFromModal(){
-    const parsed = parseSeedString(seedEditInput.value);
+    const parsed = parseSeedString(seedFromParts());
     if(!parsed) return;
     applySeedToState(parsed);
     closeSeedModal();
@@ -2039,11 +2127,53 @@
     syncSeedInput(true);
   }
 
+  function focusNextSeedPart(current, next, len){
+    if(current.value.length >= len){
+      next.focus();
+      next.select();
+    }
+  }
+  function onSeedPartInput(el){
+    normSeedPart(el);
+    refreshSeedCode();
+    if(el === seedVer) focusNextSeedPart(el, seedSet, 2);
+    else if(el === seedSet) focusNextSeedPart(el, seedRand, 17);
+    else if(el === seedRand) focusNextSeedPart(el, seedCheck, 7);
+  }
+  function backspacePrevSeedPart(e, current, prev){
+    if(e.key !== 'Backspace' || !prev || current.selectionStart !== 0 || current.selectionEnd !== 0) return;
+    e.preventDefault();
+    prev.focus();
+    prev.value = prev.value.slice(0, -1);
+    normSeedPart(prev);
+    prev.setSelectionRange(prev.value.length, prev.value.length);
+    refreshSeedCode();
+  }
+
   inpSeed.addEventListener('click', openSeedModal);
   $('#btnSeedEdit').addEventListener('click', openSeedModal);
-  seedEditInput.addEventListener('input', updateSeedPreview);
-  seedEditInput.addEventListener('keydown', e => {
-    if(e.key === 'Enter'){ e.preventDefault(); if(!seedOk.disabled) applySeedFromModal(); }
+  seedVer.addEventListener('input', () => onSeedPartInput(seedVer));
+  seedSet.addEventListener('input', () => onSeedPartInput(seedSet));
+  seedRand.addEventListener('input', () => onSeedPartInput(seedRand));
+  seedCheck.addEventListener('input', () => onSeedPartInput(seedCheck));
+  seedVer.addEventListener('keydown', e => backspacePrevSeedPart(e, seedVer, null));
+  seedSet.addEventListener('keydown', e => backspacePrevSeedPart(e, seedSet, seedVer));
+  seedRand.addEventListener('keydown', e => backspacePrevSeedPart(e, seedRand, seedSet));
+  seedCheck.addEventListener('keydown', e => backspacePrevSeedPart(e, seedCheck, seedRand));
+  ['seedVer','seedSet','seedRand','seedCheck'].forEach(id => {
+    $('#' + id).addEventListener('keydown', e => {
+      if(e.key === 'Enter'){ e.preventDefault(); if(!seedOk.disabled) applySeedFromModal(); }
+    });
+  });
+  $('#seedCode').addEventListener('paste', e => {
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if(!text) return;
+    const parts = window.SeedCodec && SeedCodec.split(text);
+    if(!parts) return;
+    e.preventDefault();
+    fillSeedParts(text);
+    seedCheck.focus();
+    seedCheck.select();
   });
   seedOk.addEventListener('click', applySeedFromModal);
   $('#seedCancel').addEventListener('click', closeSeedModal);
@@ -2345,6 +2475,27 @@
       + '</div>';
   }
 
+  // A4 水印：五个相同文字，同角度、同字号；四角超出纸张边缘的部分自动裁切
+  function watermarkSVG(){
+    if(!state.watermark || !WATERMARK_TEXT) return '';
+    const pos = [
+      [120, 190],  // 左上
+      [674, 190],  // 右上
+      [120, 930],  // 左下
+      [674, 930],  // 右下
+      [397, 560]   // 中心：完整展示
+    ];
+    return '<svg class="page-wm" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 794 1121" '
+      + 'preserveAspectRatio="xMidYMid meet" aria-hidden="true">'
+      + pos.map(([x, y]) =>
+          '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" '
+          + 'transform="rotate(-28 ' + x + ' ' + y + ')" fill="#0f172a" opacity=".035" '
+          + 'font-size="64" font-weight="700" letter-spacing="10" '
+          + 'font-family="Segoe UI, Microsoft YaHei, sans-serif">' + esc(WATERMARK_TEXT) + '</text>'
+        ).join('')
+      + '</svg>';
+  }
+
   function pageHTML(page, i, totalPages, cfg, title, fill){
     const meta = '<div class="p-meta">'
       + '<span>姓名 <i class="u"></i></span>'
@@ -2353,11 +2504,13 @@
       + '<span>得分 <i class="u s"></i></span>'
       + '</div>';
     const dateTxt = state.date ? esc(state.date) : '<i class="u"></i>';
+    const wm = watermarkSVG();
     return '<div class="page" data-page="' + i + '">'
+      + wm
       + '<div class="p-head"><div class="p-title">' + esc(title) + '</div>' + meta + '</div>'
       + page.sections.map(s => sectionHTML(s, fill)).join('')
       + '<div class="p-foot">'
-      +   '<span>' + CLASS_NAME + '　日期：' + dateTxt + '</span>'
+      +   '<span>日期：' + dateTxt + '</span>'
       +   '<span>种子 ' + esc(cfg.seedText || cfg.seed) + '　第 ' + (i + 1) + ' / ' + totalPages + ' 页</span>'
       + '</div>'
       + '</div>';
@@ -2948,7 +3101,7 @@
   function snapshot(){
     return {
       pages: state.pages, date: state.date, title: state.title,
-      showAns: state.showAns, seed: state.seed,
+      showAns: state.showAns, watermark: state.watermark, seed: state.seed,
       sections: state.sections.map(s => {
         const o = { key: s.key, on: s.on };
         SEC_KEYS.forEach(k => { o[k] = s[k]; });
@@ -2958,7 +3111,7 @@
   }
   function applySnapshot(o){
     if(!o || typeof o !== 'object') return false;
-    ['pages','date','title','showAns','seed'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
+    ['pages','date','title','showAns','watermark','seed'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
     if(Array.isArray(o.sections)) o.sections.forEach(sv => {
       const cur = state.sections.find(x => x.key === sv.key);
       if(!cur) return;
@@ -3037,6 +3190,7 @@
     inpTitle.value = state.title;
     const dt = $('#inpDate'); if(dt) dt.value = state.date;
     $('#tgAns').classList.toggle('on', state.showAns);
+    $('#tgWm').classList.toggle('on', state.watermark);
     syncAnsToggles();
   }
 
