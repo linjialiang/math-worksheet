@@ -277,15 +277,15 @@
 
   /* ---------------- A4 页面 ---------------- */
   .page{
-    --fs:13.5px;--row:9mm;--row-solid:18.9mm;--col:44mm;
+    --fs:13.5px;--row:9mm;--row-solid:18.9mm;--row-extend:18mm;--col:44mm;
     /* 高度故意比 A4（297mm）少 0.5mm：与纸张等高时浏览器换算成 px 的舍入误差
        会让内容溢出 0.0x px，打印/另存 PDF 时就在末尾多顶出一张空白页 */
-    width:210mm;height:296.5mm;flex:0 0 auto;background:#fff;padding:11mm 13mm;
+    width:210mm;height:296.5mm;flex:0 0 auto;background:#fff;padding:8mm 13mm;
     box-shadow:0 3px 14px rgba(15,23,42,.14);display:flex;flex-direction:column;
     overflow:hidden;color:#0f172a;position:relative;
   }
   .p-head{
-    flex:0 0 auto;border-bottom:1.6px solid #0f172a;padding-bottom:2mm;margin-bottom:3.2mm;
+    flex:0 0 auto;border-bottom:1.6px solid #0f172a;padding-bottom:1.2mm;margin-bottom:2mm;
     display:flex;align-items:flex-end;justify-content:space-between;gap:6mm;
   }
   .p-title{
@@ -299,33 +299,42 @@
   .p-meta i.u{display:inline-block;border-bottom:.9px solid #64748b;height:10px;width:22mm;vertical-align:-1px}
   .p-meta i.u.s{width:15mm}
 
-  /* 章节之间拉开距离：孩子要一眼分清基础 / 巩固 / 拓展三段 */
-  .sec{flex:0 0 auto;margin-bottom:3.4mm}
+  /* 章节之间拉开距离：孩子要一眼分清基础 / 巩固 / 拓展三段。
+     间距由 autoFit 按「剩余高度」动态给（--sec-gap），题量多时就是 2.2mm */
+  .sec{flex:0 0 auto;margin-bottom:var(--sec-gap,2.2mm)}
   .sec-h{
     display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:700;
-    color:#0f172a;margin-bottom:1.7mm;letter-spacing:.2px;
+    color:#0f172a;margin-bottom:1.1mm;letter-spacing:.2px;
   }
   .sec-h .tip{font-weight:400;font-size:9.5px;color:#64748b}
   .sec-h .cnt{font-weight:400;font-size:9.5px;color:#94a3b8}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--col),1fr));gap:0 4mm}
-  /* 基础算式最短（两数 + 一个括号）用 5 列，列距略收窄以容纳算式；
-     行数由 19 行降到 16 行，省下的高度自动转成三节更宽的上下留白。
+  /* 基础算式最短（两数 + 一个括号/圆圈）用 5 列，列距略收窄以容纳算式；
      巩固稍长，3 列；拓展最长，2 列 */
   .sec[data-key="basic"] .grid{grid-template-columns:repeat(5,1fr);gap:0 3mm}
   .sec[data-key="solid"] .grid{grid-template-columns:repeat(3,1fr);gap:1mm 4mm}
   .sec[data-key="extend"] .grid{grid-template-columns:repeat(2,1fr)}
-  /* 行高按「要不要动手画」分开：基础与拓展保持紧凑同高，巩固 2.1 倍。
-     巩固题内容靠上对齐，标题到第一行字的距离与基础一致，多出的空白全落在表达式下方 */
+  /* 行高按「要不要动手画」分开：基础 1.1 倍紧凑，巩固 2.0 倍、拓展 1.7 倍。
+     巩固/拓展题内容靠上对齐，标题到第一行字的距离与基础一致，
+     多出的空白全部落在表达式下方，留给孩子列竖式、画图。 */
   .sec[data-key="solid"] .q{
-    height:var(--row-solid);
+    height:var(--row-solid,18.9mm);
     padding-top:calc(var(--row) / 2 - var(--fs) * 0.775);
-    padding-bottom:calc(var(--row-solid) - var(--row) / 2 - var(--fs) * 0.775);
+    padding-bottom:calc(var(--row-solid,18.9mm) - var(--row) / 2 - var(--fs) * 0.775);
+  }
+  .sec[data-key="extend"] .q{
+    height:var(--row-extend,18mm);
+    padding-top:calc(var(--row) / 2 - var(--fs) * 0.775);
+    padding-bottom:calc(var(--row-extend,18mm) - var(--row) / 2 - var(--fs) * 0.775);
   }
   .q{
     height:var(--row);display:flex;align-items:center;overflow:hidden;
     font-size:var(--fs);white-space:nowrap;padding-right:1.2mm;position:relative;
   }
+  /* 基础节是纯口算，行高压到 --row-basic（默认同 --row）：
+     题量少时行高会被撑得很高，这里给基础封顶，省下的高度留给巩固/拓展画图 */
+  .sec[data-key="basic"] .q{height:var(--row-basic,var(--row))}
   /* 答案模式：巩固题下方用折线把先算的两个数括起来，标出中间结果（绝对定位，不占行高） */
   .steplines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   .step-m{
@@ -364,40 +373,47 @@
   /* 运算符 = 实线圆圈：直径略大于数字字高，底部刚好落在基线上，不额外偏移 */
   .eq .blk.op{
     width:.94em;height:.94em;border-radius:50%;border:1px solid #475569;
-    position:relative;top:.07em;      /* 数字墨迹中心比行盒中心低，圆圈跟着下移才对得齐 */
+    position:relative;top:.06em;      /* 数字墨迹中心比行盒中心低，圆圈跟着下移才对得齐 */
   }
   .eq .blk.op::before,.eq .blk.op::after{content:none}
   /* 比较符号 = 虚线圆圈 */
   .eq .blk.cmp{
     width:1.04em;height:1.04em;border-radius:50%;border:1px dashed #475569;background:#fff;
-    position:relative;top:.07em;
+    position:relative;top:.06em;
   }
   .eq .blk.cmp::before,.eq .blk.cmp::after{content:none}
   .eq .eql{margin:0 .3em;font-weight:600}
-  /* 拓展题型混排：数字、括号、实线/虚线圆圈统一成同高盒子垂直居中，避免上下错位 */
-  .sec[data-key="extend"] .eq .num,
-  .sec[data-key="extend"] .eq .op:not(.blk),
-  .sec[data-key="extend"] .eq .eql{
+  /* 所有题型统一：数字、运算符、等号、括号都用同高 flex 盒，先让盒子中心对齐；
+     再按字形墨迹中心做微小偏移（em 随字号缩放），保证落在同一条垂直中心线 */
+  .eq .num,
+  .eq .op:not(.blk),
+  .eq .eql{
     display:inline-flex;align-items:center;justify-content:center;
     height:1.36em;line-height:1;
   }
-  .sec[data-key="extend"] .eq .num{text-align:center}
-  .sec[data-key="extend"] .eq .blk.op,
-  .sec[data-key="extend"] .eq .blk.cmp{top:0}
-  /* 运算符、等号和括号的字形墨迹比数字略低，统一上移一点，落在同一中心线 */
-  .sec[data-key="extend"] .eq .op:not(.blk),
-  .sec[data-key="extend"] .eq .eql{position:relative;top:-.06em}
-  .sec[data-key="extend"] .eq .blk:not(.op):not(.cmp)::before,
-  .sec[data-key="extend"] .eq .blk:not(.op):not(.cmp)::after{position:relative;top:-.07em}
-  /* 基础题只有 a ± b =（ ）：数字少，把数字与运算符之间的间距收紧，
+  .eq .num{text-align:center}
+  .eq .blk{line-height:1}
+  /* 算术运算子：+ − 的墨迹比数字低约 .5px，× ÷ 低约 1.5px */
+  .eq .op:not(.blk){position:relative}
+  .eq .op[data-op="+"],.eq .op[data-op="-"]{top:-.03em}
+  .eq .op[data-op="*"],.eq .op[data-op="/"]{top:-.09em}
+  /* 等号与已印刷的关系运算子 */
+  .eq .eql{position:relative;top:-.09em}
+  .eq .eql[data-eql=">"],.eq .eql[data-eql="<"]{top:-.06em}
+  /* 括号的字形墨迹比数字低约 1.5px */
+  .eq .blk:not(.op):not(.cmp)::before,
+  .eq .blk:not(.op):not(.cmp)::after{position:relative;top:-.09em}
+  /* 基础题只有 a ± b =（ ）或 a ○ b = v：数字少，把数字与算术运算子之间的间距收紧，
      5 列排布下每道题更像一整条紧凑算式，省出的宽度留给字号 */
   .sec[data-key="basic"] .eq{gap:.14em}
   .sec[data-key="basic"] .eq .side{gap:.12em}
   .sec[data-key="basic"] .eq .op{padding:0}
   .sec[data-key="basic"] .eq .eql{margin:0 .16em}
-  /* 答案填在括号/圆圈里（红色） */
-  .eq .blk.filled{justify-content:center;gap:.02em;color:#0f172a}
-  .eq .blk.op.filled,.eq .blk.cmp.filled{color:#dc2626}
+  /* 答案填在括号/圆圈里（红色）：
+     括号保持 space-between，左右括号位置与空白题一致，只把答案居中；
+     圆圈只有一个内容，单独用居中 */
+  .eq .blk.filled{justify-content:space-between;color:#0f172a}
+  .eq .blk.op.filled,.eq .blk.cmp.filled{justify-content:center;color:#dc2626}
   .eq .blk.filled b{color:#dc2626;font-weight:400;font-size:1em;line-height:1}
   .eq .blk.filled .sym{width:.62em;height:.62em;display:block;overflow:visible}
   .eq .blk.filled .sym path{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:butt;stroke-linejoin:miter}
@@ -408,9 +424,9 @@
      flex 居中下加大某一侧 padding，内容会朝反方向移 padding/2 */
 
   .p-foot{
-    flex:0 0 auto;margin-top:auto;padding-top:2.6mm;border-top:.8px solid #e2e8f0;
+    flex:0 0 auto;margin-top:auto;padding-top:1.6mm;border-top:.8px solid #e2e8f0;
     display:flex;justify-content:space-between;align-items:baseline;
-    font-size:13px;color:#64748b;
+    font-size:11.5px;color:#64748b;
   }
   .p-foot i.u{display:inline-block;border-bottom:.8px solid #94a3b8;height:11px;min-width:34mm;vertical-align:-1px}
   .p-foot span:last-child{color:#94a3b8}
@@ -591,7 +607,7 @@
     /* 纸张宽度约 794px 会命中 900px 的移动端媒体查询，这里把面板恢复成普通文档流 */
     .panel{display:none!important}
     .page{
-      display:block;margin:0;padding:11mm 13mm;box-shadow:none;border:0;
+      display:block;margin:0;padding:8mm 13mm;box-shadow:none;border:0;
       break-inside:avoid;page-break-inside:avoid;
       break-after:auto;page-break-after:auto;
     }
@@ -626,7 +642,14 @@
       <div class="grp">
         <div class="lab">章节与题量<span class="sub" id="budgetNote">合计 0 / 100 题</span></div>
         <div class="secs" id="secList"></div>
-        <div class="hintline">点方块显示/隐藏章节；点「修改」设置该章节的数值范围、运算符与题型</div>
+        <div class="hintline">点方块显示/隐藏章节；点「修改」设置该章节的数值范围、算术运算子与题型</div>
+      </div>
+
+      <div class="grp">
+        <div class="arow">
+          <button class="btn ghost" id="btnReset">一键重置</button>
+        </div>
+        <div class="hintline">恢复 1 张 · 基础 85 / 巩固 9 / 拓展 6 · 20 以内 · ＋－</div>
       </div>
 
       <div class="grp">
@@ -720,9 +743,9 @@
         <input class="secnum hide" id="mdNum" type="number" min="2" max="99">
         <span class="rec" id="mdRec"></span>
       </div>
-      <div class="mrow"><span class="rl">运算符</span><div class="chips mini" id="mdOps"></div></div>
-      <div class="mrow" id="mdRowL"><span class="rl">左边个数</span><div class="seg mini" id="mdL" data-seg="maxL"></div></div>
-      <div class="mrow" id="mdRowR"><span class="rl">右边个数</span><div class="seg mini" id="mdR" data-seg="maxR"></div></div>
+      <div class="mrow"><span class="rl">算术运算子</span><div class="chips mini" id="mdOps"></div></div>
+      <div class="mrow" id="mdRowL"><span class="rl">左边运算元</span><div class="seg mini" id="mdL" data-seg="maxL"></div></div>
+      <div class="mrow" id="mdRowR"><span class="rl">右边运算元</span><div class="seg mini" id="mdR" data-seg="maxR"></div></div>
       <div class="mrow" id="mdRowT"><span class="rl">选项</span><div class="chips mini" id="mdTgs"></div></div>
     </div>
     <div class="modal-ft">
@@ -754,9 +777,8 @@
   const pick = a => a[Math.floor(rand() * a.length)];
   function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=rnd(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
 
-  const LEFT_BLANK_RATE = 0.15;                    // 基础/巩固：括号落在左侧的题目占比（10%~20%）
-  const BASIC_POOL_LEFT_RATE = 0.17;               // 组合池里再高一点，抵消运算符题对左括号的稀释
-  const OP_BLANK_RATE = { basic: 0.30, solid: 0.42 };   // 运算符填空占比，巩固沿用原 0.42
+  const LEFT_BLANK_RATE = 0.15;                    // 巩固：括号落在左侧的题目占比（10%~20%）
+  const OP_BLANK_RATE = { solid: 0.42 };           // 巩固节「算术运算子填空」的混入占比（默认关闭）
 
   /* ---------------- 表达式求值（含优先级，严格校验中间值） ----------------
      规则：所有运算数与中间结果必须是非负整数且 <= limit；除法必须整除。
@@ -1258,6 +1280,53 @@
     return it;
   }
 
+  /* 基础题兜底：极端配置下仍保持 R / L / O 三种形态 */
+  function fallbackBasicItem(cfg, variant){
+    const N = Math.max(2, cfg.N);
+    const ops = (cfg.ops && cfg.ops.length) ? cfg.ops : ['+'];
+    const op0 = ops[0];
+    const forms = [[2,1],[1,1],[3,1],[1,2],[2,2],[3,2],[2,3],[1,3],[4,2],[6,2],[6,3]];
+    let a = 1, b = 1, v = null;
+    for(const f of forms){
+      const x = f[0], y = f[1];
+      if(x > N || y > N) continue;
+      const val = evalExpr([x, y], [op0], N);
+      if(val !== null && val >= 1 && val <= N){ a = x; b = y; v = val; break; }
+    }
+    if(v === null) v = Math.min(N, 2);
+
+    if(variant === 'L'){
+      const it = { L: mkSide([a, b], [op0], { num:[0] }), R: mkSide([v], [], {}), ans:String(a), kind:'operand' };
+      it.key = itemKey(it);
+      return it;
+    }
+    if(variant === 'O'){
+      // 优先找一组在可选运算子中唯一可解的 a ○ b = v
+      const cands = [
+        { a:2, b:1, op:'+' }, { a:3, b:1, op:'-' },
+        { a:2, b:3, op:'*' }, { a:6, b:3, op:'/' },
+        { a:1, b:1, op:'+' }, { a:2, b:2, op:'-' }
+      ];
+      for(const c of cands){
+        if(c.a > N || c.b > N || ops.indexOf(c.op) < 0) continue;
+        const val = evalExpr([c.a, c.b], [c.op], N);
+        if(val === null || val < 1 || val > N) continue;
+        let cnt = 0;
+        for(const o of ops) if(evalExpr([c.a, c.b], [o], N) === val) cnt++;
+        if(cnt !== 1) continue;
+        const it = { L: mkSide([c.a, c.b], [c.op], { op:[0] }), R: mkSide([val], [], {}), ans:c.op, kind:'operator' };
+        it.key = itemKey(it);
+        return it;
+      }
+      const it = { L: mkSide([a, b], [op0], { op:[0] }), R: mkSide([v], [], {}), ans:op0, kind:'operator' };
+      it.key = itemKey(it);
+      return it;
+    }
+    const it = { L: mkSide([a, b], [op0], {}), R: mkSide([v], [], { num:[0] }), ans:String(v), kind:'operand' };
+    it.key = itemKey(it);
+    return it;
+  }
+
   function fallbackCompare(cfg){
     const N = Math.max(2, cfg.N);
     const a = ri(1, N), b = ri(1, Math.max(1, N - a));
@@ -1283,9 +1352,10 @@
         const forceLeft = cfg.leftPlan ? !!cfg.leftPlan[idx] : undefined;
 
         if(kind === 'basic'){
-          it = (!forceLeft && cfg.opBlank && rand() < OP_BLANK_RATE.basic)
-            ? makeOperatorBlank(cfg, kL, kR, forced)
-            : makeOperandBlank(cfg, kL, kR, forced, forceLeft);
+          // 基础练习按 basicPlan 的顺序出题：R=右侧括号，L=左侧括号，O=左侧圆圈
+          const variant = (cfg.basicPlan && cfg.basicPlan[idx]) || 'R';
+          if(variant === 'O') it = makeOperatorBlank(cfg, kL, kR, forced);
+          else it = makeOperandBlank(cfg, kL, kR, forced, variant === 'L');
         } else if(kind === 'solid'){
           if(!forceLeft && cfg.opBlank && rand() < OP_BLANK_RATE.solid) it = makeOperatorBlank(cfg, kL, kR, forced);
           else it = makeOperandBlank(cfg, kL, kR, forced, forceLeft);
@@ -1302,73 +1372,36 @@
     }
     // 组合已经用尽（如 20 以内只做除法）：允许重复，但题型与运算符仍然正确
     if(last) return last;
+    if(kind === 'basic') return fallbackBasicItem(cfg, (cfg.basicPlan && cfg.basicPlan[idx]) || 'R');
     return fallbackItem(cfg);
   }
 
-  /* 基础节组合池：枚举「a ± b = ( )」「a ± □ = v」「a ○ b = v」等合法组合，
-     用种子洗牌后按顺序取。多张卷把组合用满时也不会重复（纯随机抽样在接近满仓时必然撞车）。 */
-  function shuffleArr(a){
-    for(let i = a.length - 1; i > 0; i--){
-      const j = Math.floor(rand() * (i + 1));
-      const t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
+  /* 基础练习内部构成：默认 85 题 = 右侧括号 65 + 左侧括号 10 + 左侧圆圈 10。
+     题量变化时左侧括号/圆圈固定各 10，只增减右侧括号；
+     不足 20 题时按 65:10:10 比例缩小，避免出现负数或空段。 */
+  function basicPlanCounts(n){
+    n = Math.max(0, n | 0);
+    if(n >= 20) return { R: n - 20, L: 10, O: 10 };
+    const cL = Math.round(n * 10 / 85);
+    const cO = Math.round(n * 10 / 85);
+    return { R: Math.max(0, n - cL - cO), L: cL, O: cO };
+  }
+  function buildBasicPlan(n){
+    const c = basicPlanCounts(n);
+    const plan = [];
+    for(let i = 0; i < c.R; i++) plan.push('R');
+    for(let i = 0; i < c.L; i++) plan.push('L');
+    for(let i = 0; i < c.O; i++) plan.push('O');
+    return plan;
   }
 
-  /* 基础/巩固括号位置分配：约 15% 的题把括号放在左侧；题量够时至少 1 题。 */
+  /* 巩固括号位置分配：约 15% 的题把括号放在左侧；题量够时至少 1 题。 */
   function buildLeftPlan(n){
     if(n <= 0) return [];
     const count = Math.max(1, Math.round(n * LEFT_BLANK_RATE));
     const plan = [];
     for(let i = 0; i < n; i++) plan.push(i < count);
     return shuffle(plan);
-  }
-
-  function buildBasicPool(cfg){
-    const good = [], meh = [];
-    for(const op of cfg.ops){
-      for(let a = 1; a <= cfg.N; a++){
-        for(let b = 1; b <= cfg.N; b++){
-          const v = evalExpr([a, b], [op], cfg.N);
-          if(v === null) continue;
-          const add = it => {
-            it.key = itemKey(it);
-            (a === b ? meh : good).push(it);     // 同数相加排后面，观感更好
-          };
-
-          // 右括号：a ± b = ( )
-          add({ L: mkSide([a, b], [op], {}), R: mkSide([v], [], { num:[0] }), ans: String(v), kind:'operand' });
-
-          // 左括号（约 17%）：□ ± b = v 或 a ± □ = v
-          if(rand() < BASIC_POOL_LEFT_RATE){
-            const pos = rnd(2);
-            add({
-              L: mkSide([a, b], [op], { num:[pos] }),
-              R: mkSide([v], []),
-              ans: String(pos === 0 ? a : b),
-              kind: 'operand'
-            });
-          }
-
-          // 运算符填空（约 30%）：a ○ b = v，必须唯一可解
-          if(cfg.opBlank){
-            let cnt = 0, ansOp = null;
-            for(const o of cfg.ops){
-              if(evalExpr([a, b], [o], cfg.N) === v){ cnt++; ansOp = o; }
-            }
-            if(cnt === 1 && rand() < OP_BLANK_RATE.basic){
-              add({
-                L: mkSide([a, b], [op], { op:[0] }),
-                R: mkSide([v], []),
-                ans: ansOp,
-                kind: 'operator'
-              });
-            }
-          }
-        }
-      }
-    }
-    return shuffleArr(good).concat(shuffleArr(meh));
   }
 
   /* ---------------- 整卷生成 ---------------- */
@@ -1384,8 +1417,8 @@
 
   // 形态被锁死的章节：这些值不接受外部配置，一律以这里为准
   const LOCKED_SHAPE = {
-    basic: { maxL:2, maxR:1, randomN:false, mixed:false },   // 左2右1，纯计算；运算符填空可选，默认开
-    solid: { maxL:3, maxR:1, randomN:false, mixed:true  }    // 左3右1，混合运算符；运算符填空可选，默认开
+    basic: { maxL:2, maxR:1, randomN:false, mixed:false },   // 左2右1；括号/圆圈混合由 basicPlan 控制
+    solid: { maxL:3, maxR:1, randomN:false, mixed:true  }    // 左3右1，混合运算符
   };
 
   function makeWorksheet(cfg){
@@ -1395,8 +1428,6 @@
 
     const pageCount = Math.max(1, Math.min(MAX_PAGES, cfg.pages | 0 || 1));
     const used = new Set();
-    const poolCache = {};      // 组合池（整份卷共用）
-    const poolCursor = { basic: 0 };   // 池读取游标：跨页累加，保证不回头
     const out = [];
 
     // 只生成"启用且数量 > 0"的章节，并按固定顺序排列
@@ -1423,40 +1454,23 @@
         if(lock) Object.keys(lock).forEach(k => { sc[k] = lock[k]; });
         if(sc.maxL === 1 && sc.maxR === 1) sc.maxR = 2;   // 两侧都是单个数无法成题
 
-        // 拓展：关系符号（＞＜＝）由独立选项控制；基础/巩固不涉及
+        // 拓展：关系运算子（＞＜＝）由独立选项控制；基础/巩固不涉及
         if(sec.key !== 'extend') sc.compare = false;
 
         const meta = SECTIONS.find(x => x.key === sec.key) || { key: sec.key, name: sec.key };
         const n = Math.min(MAX_ITEMS, sec.count | 0);
+        // 基础按 75:10:10 的顺序生成；巩固仍用分配表控制左括号比例
+        if(sec.key === 'basic') sc.basicPlan = buildBasicPlan(n);
+        if(sec.key === 'solid') sc.leftPlan = buildLeftPlan(n);
         // 拓展按本节题量分配 ＞/＜/＝ 的出现次数
         if(sec.key === 'extend' && sc.compare) sc.comparePlan = buildComparePlan(n);
         const items = [];
-        let pool = null;
-        // 组合数不大时才建池（大范围用随机+去重就够了，建池太占内存）
-        if(sec.key === 'basic' && sc.ops.length * sc.N * sc.N <= 3000){
-          if(!poolCache.basic) poolCache.basic = buildBasicPool(sc);
-          pool = poolCache.basic;
-        }
-        // 非组合池路径：用分配表控制左括号比例，保证题量够时至少出现 1 题
-        if(!pool && (sec.key === 'basic' || sec.key === 'solid')){
-          sc.leftPlan = buildLeftPlan(n);
-        }
         for(let i = 0; i < n; i++){
-          let it;
-          if(pool){
-            if(poolCursor.basic >= pool.length){
-              // 组合用尽：重新洗牌再从头取，重复也能均匀分布，而不是随机扎堆
-              shuffleArr(pool);
-              poolCursor.basic = 0;
-            }
-            it = Object.assign({}, pool[poolCursor.basic++]);   // 浅拷贝，避免改动池中共享对象
-          } else {
-            it = makeItem(sec.key, sc, used, i);                // i 用于拓展节交替两种题型
-          }
+          const it = makeItem(sec.key, sc, used, i);   // i 用于基础/拓展节按序取题型
           it.no = no++;
           items.push(it);
         }
-        sections.push({ key: sec.key, name: meta.name, opBlank: sc.opBlank, compare: sc.compare !== false, range: sc.N, items });
+        sections.push({ key: sec.key, name: meta.name, ops: sc.ops.slice(), opBlank: sc.opBlank, compare: sc.compare !== false, range: sc.N, items });
       }
       out.push({ sections });
     }
@@ -1466,6 +1480,7 @@
   const Engine = {
     makeWorksheet, makeItem, makeCompareItem, makeExtensionItem, evalExpr, solveLinear,
     mkSide, mkSideKey: sideKey, itemKey, setSeed, rand, ri, pick,
+    basicPlanCounts, buildBasicPlan,
     SECTIONS, ORDER, MAX_PAGES, MAX_ITEMS, LOCKED_SHAPE
   };
 
@@ -1503,22 +1518,29 @@
   const SYM = {'+':'+', '-':'−', '*':'×', '/':'÷'};
 
   const SECTION_DEFS = [
-    {key:'basic',  name:'基础练习', count:85, N:20, ops:['+','-'], maxL:2, maxR:1, randomN:false, mixed:false, opBlank:true,  compare:false},
-    {key:'solid',  name:'巩固练习', count:9,  N:20, ops:['+','-'], maxL:3, maxR:1, randomN:false, mixed:true,  opBlank:true,  compare:false},
-    {key:'extend', name:'拓展练习', count:6, N:20, ops:['+','-'], maxL:3, maxR:3, randomN:true,  mixed:true,  opBlank:true,  compare:true}
+    {key:'basic',  name:'基础练习', count:85, N:20, ops:['+','-'], maxL:2, maxR:1, randomN:false, mixed:false, opBlank:false, compare:false},
+    {key:'solid',  name:'巩固练习', count:9,  N:20, ops:['+','-'], maxL:3, maxR:1, randomN:false, mixed:true,  opBlank:false, compare:false},
+    {key:'extend', name:'拓展练习', count:6,  N:20, ops:['+','-'], maxL:3, maxR:3, randomN:true,  mixed:true,  opBlank:true,  compare:true}
   ];
 
   const CLASS_NAME = '冒险岛班';
+  const DEFAULT_SEED = 20261111;
 
   function todayText(){
     const d = new Date();
     return (d.getMonth() + 1) + '月' + d.getDate() + '日';
   }
 
+  function defaultSections(){
+    return SECTION_DEFS.map(d => Object.assign({}, d, {
+      on: true, open: false, ops: d.ops.slice()
+    }));
+  }
+
   const state = {
     pages: 1, date: todayText(),
-    sections: SECTION_DEFS.map(d => Object.assign({ on:true, open:false }, d)),
-    title:'', showAns:false, seed: 20261111, pageIdx: 0, zoom: 1
+    sections: defaultSections(),
+    title:'', showAns:false, seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
   };
 
   const inpPages = $('#inpPages'), inpTitle = $('#inpTitle'),
@@ -1534,18 +1556,31 @@
     });
   }
 
+  /* 一键重置：只恢复打印张数与三节配置，标题/日期/种子/答案开关保持不变 */
+  function resetAll(){
+    state.pages = 1;
+    state.sections = defaultSections();
+    state.pageIdx = 0;
+    state.zoom = 1;
+    syncControls();
+    buildSecList();
+    render();
+  }
+  $('#btnReset').addEventListener('click', resetAll);
+
   /* ---------------- 章节卡片 ---------------- */
   const OP_LABEL = {'+':'＋','-':'－','*':'×','/':'÷'};
   const RANGE_PRESETS = ['5','10','20','50','99'];
-  // 每档都正好 100 题，一页排满。基础 70~85%、巩固 9~18%、拓展 6~12%：
-  // 基础保证事实流畅（retrieval），巩固/拓展提供变式与迁移（interleaving）。
-  // 20 以内默认 85/9/6，基础行距更宽松；难度高的范围适当增加多步题。
+  // 默认题量：基础 85 + 巩固 9 + 拓展 6 = 100。
+  // 基础内部固定为 65 右侧括号 + 10 左侧括号 + 10 左侧圆圈，按此顺序排列；
+  // 各数值范围用同一套默认值，换范围不会把题量打乱。
+  const DEFAULT_COUNTS = { basic:85, solid:9, extend:6 };
   const COUNT_PRESETS = {
-    '5':  { basic:70, solid:18, extend:12 },
-    '10': { basic:75, solid:15, extend:10 },
-    '20': { basic:85, solid:9,  extend:6 },
-    '50': { basic:70, solid:18, extend:12 },
-    '99': { basic:70, solid:18, extend:12 }
+    '5':  DEFAULT_COUNTS,
+    '10': DEFAULT_COUNTS,
+    '20': DEFAULT_COUNTS,
+    '50': DEFAULT_COUNTS,
+    '99': DEFAULT_COUNTS
   };
 
   // 各节每行的列数（与 .grid 的 grid-template-columns 保持一致）：
@@ -1557,17 +1592,23 @@
   }
 
   function secSummary(s){
+    if(s.key === 'basic'){
+      const c = Engine.basicPlanCounts(s.count);
+      return [s.N + '以内', opsLabel(s.ops),
+        '右侧括号' + c.R + ' · 左侧括号' + c.L + ' · 左侧圆圈' + c.O].join(' · ');
+    }
     const lk = Engine.LOCKED_SHAPE[s.key];
     if(lk){
       const locked = [s.N + '以内', opsLabel(s.ops), '固定 左' + lk.maxL + '右' + lk.maxR];
-      if(s.opBlank) locked.push('运算符可空');
+      if(s.mixed) locked.push('算术运算子混合');
+      if(s.opBlank) locked.push('算术运算子可空');
       return locked.join(' · ');
     }
     const bits = [s.N + '以内', opsLabel(s.ops), '左' + s.maxL + '右' + s.maxR];
     bits.push(s.randomN ? '随机个数' : '固定个数');
-    bits.push(s.mixed ? '运算符混合' : '单一运算符');
-    if(s.opBlank) bits.push('运算符可空');
-    if(s.key === 'extend') bits.push(s.compare ? '关系符号' : '开放题');
+    bits.push(s.mixed ? '算术运算子混合' : '单一算术运算子');
+    if(s.opBlank) bits.push('算术运算子可空');
+    if(s.key === 'extend') bits.push(s.compare ? '关系运算子' : '开放题');
     return bits.join(' · ');
   }
 
@@ -1627,7 +1668,7 @@
 
     renderModalToggles();
 
-    // 形态锁死的章节只保留数值范围、运算符和选项
+    // 形态锁死的章节只保留数值范围、算术运算子和选项
     const fixed = !!Engine.LOCKED_SHAPE[d.key];
     $('#mdRowL').classList.toggle('hide', fixed);
     $('#mdRowR').classList.toggle('hide', fixed);
@@ -1643,14 +1684,16 @@
 
   function renderModalToggles(){
     const d = mDraft; if(!d) return;
-    // 关系符号（＞＜＝）是拓展练习的独立选项，与运算符填空分开
+    // 关系运算子（＞＜＝）是拓展练习的独立选项，与算术运算子填空分开；
+    // 基础练习的题型构成固定，不再显示这些开关
     const fixed = !!Engine.LOCKED_SHAPE[d.key];
     const list = [];
-    if(!fixed) list.push(['randomN','个数随机'], ['mixed','混合运算符']);
-    list.push(['opBlank','运算符填空']);
-    if(d.key === 'extend') list.push(['compare','关系符号']);
+    if(!fixed) list.push(['randomN','个数随机'], ['mixed','算术运算子混合']);
+    if(d.key === 'solid' || d.key === 'extend') list.push(['opBlank','算术运算子填空']);
+    if(d.key === 'extend') list.push(['compare','关系运算子']);
     $('#mdTgs').innerHTML = list.map(t =>
       '<button class="chip' + (d[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('');
+    $('#mdRowT').classList.toggle('hide', !list.length);
   }
 
   $('#secModal').addEventListener('click', e => {
@@ -1665,7 +1708,7 @@
         keys.forEach(k => { sec[k] = mDraft[k]; });
         sec.ops = mDraft.ops.slice();
         sec.count = mDraft.count;      // 范围切换时套用的推荐题量
-        rebalanceBudget(mKey);         // 三节合计不超过 100
+        rebalanceBudget(mKey);         // 各节合计不超过 100
       }
       closeSectionDialog();
       buildSecList();     // 刷新卡片摘要
@@ -1767,6 +1810,9 @@
       if(sec && el && document.activeElement !== el) el.value = sec.count;
       const dec = card.querySelector('.stp[data-act="dec"]');
       if(sec && dec) dec.disabled = sec.count <= 0;
+      // 基础练习的摘要含 75/10/10 构成，题量变化时要同步刷新
+      const sum = card.querySelector('.secsum');
+      if(sec && sum) sum.textContent = secSummary(sec);
     });
   }
 
@@ -2085,11 +2131,11 @@
       '*': '<path d="M5.7 5.7 14.3 14.3M14.3 5.7 5.7 14.3"/>',
       '/': '<path d="M4.6 10h10.8"/><circle cx="10" cy="5.4" r="1.25"/><circle cx="10" cy="14.6" r="1.25"/>',
       '=': '<path d="M4.6 7.3h10.8M4.6 12.7h10.8"/>',
-      '>': '<path d="M7.4 4.6 13.2 10l-5.8 5.4"/>',
-      '<': '<path d="M12.6 4.6 6.8 10l5.8 5.4"/>'
+      '>': '<path d="M6.6 4.6 12.4 10l-5.8 5.4"/>',
+      '<': '<path d="M13.4 4.6 7.6 10l5.8 5.4"/>'
     }[ch];
     // 必须带 xmlns：导出走 SVG/XML 解析，缺命名空间会当成未知元素而渲染不出来
-    return P ? '<svg class="sym" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" aria-hidden="true">' + P + '</svg>' : '';
+    return P ? '<svg class="sym" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" shape-rendering="geometricPrecision" aria-hidden="true">' + P + '</svg>' : '';
   }
 
   function sideHTML(side, fill){
@@ -2099,7 +2145,7 @@
         if(!fill) return '<i class="' + cls + '"></i>';
         return '<i class="' + cls + ' filled">' + (t.t === 'op' ? symSVG(t.v) : '<b>' + t.v + '</b>') + '</i>';
       }
-      if(t.t === 'op') return '<span class="op">' + SYM[t.v] + '</span>';
+      if(t.t === 'op') return '<span class="op" data-op="' + t.v + '">' + SYM[t.v] + '</span>';
       return '<span class="num">' + t.v + '</span>';
     }).join('');
   }
@@ -2125,7 +2171,7 @@
       ? (fill
           ? '<i class="blk cmp filled">' + symSVG(it.ans) + '</i>'
           : '<i class="blk cmp"></i>')
-      : '<span class="eql">' + (it.mid || '=') + '</span>';
+      : '<span class="eql" data-eql="' + (it.mid || '=') + '">' + (it.mid || '=') + '</span>';
     const info = (secKey === 'solid') ? stepInfo(it) : null;
     const stepAttr = info ? ' data-step="' + info.mode + '" data-step-m="' + info.m + '"' : '';
     return '<div class="q"' + stepAttr + '>'
@@ -2135,13 +2181,19 @@
   }
 
   function tipOf(sec){
-    if(sec.key === 'basic') return sec.opBlank ? '在括号里填数、○ 里填运算符' : '在括号里填上合适的数';
-    if(sec.key === 'solid') return sec.opBlank ? '在括号里填数、○ 里填运算符' : '在括号里填上合适的数';
+    // 按本节实际选择的算术运算子显示：选几个就出现几个
+    const opList = ((sec.ops && sec.ops.length) ? sec.ops : ['+','-'])
+      .map(o => SYM[o] || o).join(' ');
+    // 基础练习同时包含括号题与左侧圆圈题
+    if(sec.key === 'basic') return '在括号里填数、○ 里填算数' + opList;
+    if(sec.key === 'solid') return sec.opBlank
+      ? '在括号里填数、○ 里填算数' + opList
+      : '在括号里填上合适的数';
     // extend
     if(sec.compare){
       return sec.opBlank
-        ? '○ 里填 ＞＜＝，括号填数、实线圆圈填运算符；已印符号的题自由填数'
-        : '○ 里填 ＞＜＝，括号填数；已印符号的题自由填数';
+        ? '实线圆圈里填 ' + opList + '，虚线圆圈里填 ＞＜＝，括号里填数；已印好关系运算子的题，可自由填数。'
+        : '虚线圆圈里填 ＞＜＝，括号里填数；已印好关系运算子的题，可自由填数。';
     }
     return sec.opBlank
       ? '开放题：括号、○ 里自己设计填法，答案不唯一'
@@ -2534,8 +2586,8 @@
   }
 
   /* 自动排版：先定字号（横向不溢出），再把行高撑到刚好填满一页。
-     三节共用一个基准行高，但巩固/拓展按倍数放大：孩子要在题目的上下空白里
-     画图、列竖式，巩固题的行高要比纯口算的基础题宽出一大截。 */
+     各节共用一个基准行高，巩固/拓展按倍数放大：孩子要在题目的上下空白里
+     画图、列竖式，这两节的行高要比纯口算的基础题宽出一大截。 */
   function autoFit(){
     const pages = [...pagesEl.querySelectorAll('.page')];
     if(!pages.length) return;
@@ -2543,14 +2595,24 @@
     const col = '88mm';
     // 括号宽度按"答案最多几位"决定：现在最大 99，统一按 2 位
     const dg = rangeDigits();
-    // 基础与拓展同为 1 倍行高；巩固 2.1 倍，多出的高度全部留给表达式下方画图
-    const ROW_MUL = { solid: 2.1 };
+    // 基础行再放大 1.1 倍，给一年级学生留出足够的书写空间；
+    // 巩固 2.0 倍、拓展 1.7 倍，多出的高度留在表达式下方，
+    // 巩固放「先算哪两数」折线图，拓展留给学生自己画图
+    const BASIC_ROW_MUL = 1.1;
+    const ROW_MUL = { solid: 2.0, extend: 1.7 };
+    // 节间距：默认 2.2mm，题量少时由 2.6) 把剩余高度均摊进来
+    let secGap = 2.2;
+    // 巩固/拓展行额外加高（mm）：题量少时把空白直接变成"画图区"
+    let drawExtra = 0;
 
     const apply = (fs, row) => {
       pages.forEach(p => {
         p.style.setProperty('--fs', fs + 'px');
         p.style.setProperty('--row', row + 'mm');
-        p.style.setProperty('--row-solid', (row * ROW_MUL.solid).toFixed(2) + 'mm');
+        p.style.setProperty('--row-basic', Math.min(row * BASIC_ROW_MUL, 14).toFixed(2) + 'mm');
+        p.style.setProperty('--row-solid', (row * ROW_MUL.solid + drawExtra * 0.35).toFixed(2) + 'mm');
+        p.style.setProperty('--row-extend', (row * ROW_MUL.extend + drawExtra * 1.4).toFixed(2) + 'mm');
+        p.style.setProperty('--sec-gap', secGap.toFixed(2) + 'mm');
         p.style.setProperty('--col', col);
         p.style.setProperty('--dg', dg);
       });
@@ -2586,7 +2648,9 @@
     apply(fs, 6);
 
     // 2) 二分：找纵向刚好不溢出的最大行高
-    let rlo = 5, rhi = 16, row = 5;
+    //    上限放到 26mm：题量少（如 10+3+2）时要让行高把整页撑满，
+    //    否则底部会留出一大块空白；题量多时这个上限根本碰不到。
+    let rlo = 5, rhi = 26, row = 5;
     for(let i = 0; i < 8; i++){
       const mid = (rlo + rhi) / 2;
       apply(fs, mid);
@@ -2595,12 +2659,51 @@
     apply(fs, Math.floor(row * 100) / 100);
 
     // 2.5) 纵向约束：题量多时行高会被压扁，字必须跟着缩，否则行距挤成一团。
-    // 除数取 1.9（行高至少是字号的 1.9 倍）：基础题收紧符号间距后，横向搜索会
-    // 允许更大字号，这里把字号按住，保证每道题上下仍有呼吸空间。
+    // 除数取 1.75（行高约为字号的 1.75 倍）：进一步放大题目字号，同时保留基本行距。
     const rowPx = row * 96 / 25.4;
-    const fsByRow = Math.floor((rowPx / 1.9) * 4) / 4;
+    const fsByRow = Math.floor((rowPx / 1.75) * 4) / 4;
     if(fsByRow < fs){
       fs = Math.max(8, fsByRow);
+      apply(fs, row);
+    }
+
+    // 2.6) 题量较少（如 10 / 3 / 2）时，基础行高封顶后页面下半部会剩一块空白。
+    // 优先把它变成巩固/拓展行的高度——那正是孩子列竖式、画图的地方；
+    // 行高碰到上限后，剩下的再均摊给节间距，避免空白全部堆在页面底部。
+    const foot = probe.querySelector('.p-foot');
+    const secs = probe.querySelectorAll('.sec');
+    const lastSec = secs.length ? secs[secs.length - 1] : null;
+    // 可用高度 = 页面内容底边 - 页脚高度：页脚被 margin-top:auto 顶到底部，
+    // 内容一旦超出就会被 overflow:hidden 裁掉，直接量页脚位置会量不准。
+    const innerBottom = foot
+      ? probe.clientHeight - parseFloat(getComputedStyle(probe).paddingBottom) - foot.offsetHeight
+      : 0;
+    const gapFree = () => (foot && lastSec)
+      ? innerBottom - (lastSec.offsetTop + lastSec.offsetHeight
+          + parseFloat(getComputedStyle(lastSec).marginBottom))
+      : 0;
+    // 巩固/拓展要加高的"行"数（按网格行算，不是按题数：一排 3 题只占一行高）。
+    // 权重上偏拓展：拓展题下方要留画图的地方，巩固只补一点列竖式的余量。
+    const DRAW_W = { solid: 0.35, extend: 1.4 };
+    let drawWeight = 0;
+    probe.querySelectorAll('.sec').forEach(sec => {
+      const k = sec.dataset.key;
+      if(!DRAW_W[k]) return;
+      const cols = SEC_COLS[k] || 1;
+      drawWeight += Math.ceil(sec.querySelectorAll('.q').length / cols) * DRAW_W[k];
+    });
+
+    // 第一轮：加高巩固/拓展的行（画图区），drawExtra 最多 16mm（拓展实得 1.4 倍）
+    let freePx = gapFree();
+    if(freePx > 3 && drawWeight){
+      drawExtra = Math.min(16, (freePx * 25.4 / 96) / drawWeight);
+      apply(fs, row);
+    }
+    // 第二轮：剩下的均摊到节间距（单节最多 +8mm）。
+    // 除以节数：每节都加 d，最后一节的 margin 已含在 gapFree 里，合计正好吃掉整块空白。
+    freePx = gapFree();
+    if(freePx > 3 && secs.length){
+      secGap = 2.2 + Math.min(8, (freePx * 25.4 / 96) / secs.length);
       apply(fs, row);
     }
 
@@ -2626,7 +2729,7 @@
     html += '共 <b>' + lastPages.length + '</b> 张 · <b>' + items + '</b> 题（每张 ' + (items / lastPages.length) + ' 题）';
 
     html += '<br>每张构成：' + parts;
-    html += '<br>等式两侧不同时出现「单个数」：<b>已强制</b>';
+    html += '<br>等式两侧不同时出现「单个运算元」：<b>已强制</b>';
     if(dup > 0){
       const basicSec = state.sections.find(x => x.key === 'basic');
       let detail = '';
@@ -2701,6 +2804,7 @@
   const LS_SET = 'mathws.settings.v1', LS_ARC = 'mathws.archives.v1';
   const LS_COUNTS = 'mathws.counts.v3';   // 默认题量升级标记：只迁移一次
   const LS_PREFS = 'mathws.prefs.v2';     // 范围 20 以内 + 运算符填空默认开：只迁移一次
+  const LS_LAYOUT = 'mathws.layout.v7';   // 默认 85/9/6 + 固定左侧各 10：只迁移一次
   const SEC_KEYS = ['count','N','ops','maxL','maxR','randomN','mixed','opBlank','compare'];
   function lsRead(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
   function lsWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -2769,6 +2873,21 @@
     return o;
   }
 
+  // 版式升级（v7）：默认题量改为基础 85 / 巩固 9 / 拓展 6，基础 65 + 10 + 10。
+  // 只迁移一次；之后用户自己改过的题量不会被覆盖。
+  function migrateLayout(o){
+    try { if(localStorage.getItem(LS_LAYOUT)) return o; } catch(e){}
+    if(o && Array.isArray(o.sections)){
+      o.sections = o.sections.filter(s => s && s.key !== 'basicOp');
+      o.sections.forEach(s => {
+        if(DEFAULT_COUNTS[s.key] != null) s.count = DEFAULT_COUNTS[s.key];
+        if(s.key === 'solid') s.opBlank = false;   // 保证 3 题都有“先算哪两数”折线图
+      });
+    }
+    try { localStorage.setItem(LS_LAYOUT, '1'); } catch(e){}
+    return o;
+  }
+
   let saveTimer = null;
   function persistSettings(){
     clearTimeout(saveTimer);
@@ -2788,7 +2907,7 @@
   /* 历史存档 */
   function archMeta(a){
     const d = (a && a.data) || {};
-    const NAME = { basic: '基础', solid: '巩固', extend: '拓展' };
+    const NAME = { basic: '基础', basicOp: '基础○', solid: '巩固', extend: '拓展' };
     const on = (d.sections || []).filter(s => s.on && s.count > 0);
     const counts = on.length
       ? on.map(s => (NAME[s.key] || s.key) + s.count).join('·')
@@ -2959,7 +3078,7 @@
     syncControls();
   }
 
-  applySnapshot(migratePrefs(migrateDefaultCounts(lsRead(LS_SET, null))));   // 先恢复上次的设置（localStorage）
+  applySnapshot(migrateLayout(migratePrefs(migrateDefaultCounts(lsRead(LS_SET, null)))));   // 先恢复上次的设置（localStorage）
   state.date = todayText();              // 刷新一律回到今天，仍可在面板里手动修改
   applyQuery();                          // URL 参数优先级更高（N 已在内部限制为 99）
   buildSecList();
