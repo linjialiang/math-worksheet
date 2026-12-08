@@ -243,10 +243,21 @@
   .achempty{font-size:11.5px;color:#b6c0cf;padding:4px 2px}
   @keyframes archPulse{0%{box-shadow:0 0 0 0 rgba(29,78,216,.32)}100%{box-shadow:0 0 0 9px rgba(29,78,216,0)}}
   .architem.pulse{animation:archPulse .8s ease-out}
-  .seedin{flex:1 1 auto;min-width:0;width:auto}
-  .seedin::-webkit-outer-spin-button,
-  .seedin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-  .seedin{-moz-appearance:textfield;appearance:textfield}
+  .seedin{
+    flex:1 1 auto;min-width:0;width:auto;cursor:pointer;
+    font-family:Consolas,"Courier New",monospace;font-size:12px;letter-spacing:.2px;
+  }
+  .seedin[readonly]{background:#f8fafc}
+  .modal-box.seed-modal-box{width:min(380px,92vw)}
+  .seededit{
+    width:100%;font-family:Consolas,"Courier New",monospace;
+    font-size:12px;letter-spacing:.2px;
+  }
+  .seed-preview{
+    margin-top:10px;padding:8px 10px;border-radius:8px;background:#f8fafc;
+    color:#64748b;font-size:11.5px;line-height:1.65;white-space:pre-line;word-break:break-all;
+  }
+  .seed-error{margin-top:8px;color:#dc2626;font-size:11.5px;line-height:1.5}
   .btn.mini{
     flex:0 0 auto;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;
     padding:0 14px;font-size:12px;border-radius:8px;height:auto;
@@ -649,7 +660,7 @@
         <div class="arow">
           <button class="btn ghost" id="btnReset">一键重置</button>
         </div>
-        <div class="hintline">恢复 1 张 · 基础 85 / 巩固 9 / 拓展 6 · 20 以内 · ＋－</div>
+        <div class="hintline">恢复 1 张 · 基础 85 / 巩固 9 / 拓展 6 · 20 以内 · ＋－ · 巩固运算子填空默认开</div>
       </div>
 
       <div class="grp">
@@ -672,9 +683,15 @@
       </div>
 
       <div class="grp">
-        <div class="lab">随机种子<span class="sub">同种子 + 同设置 = 完全相同的卷</span></div>
+        <div class="lab">种子<span class="sub">含设置 + 随机号</span></div>
         <div class="numline">
-          <input type="number" class="textin seedin" id="inpSeed" value="20261111">
+          <input type="text" class="textin seedin" id="inpSeed" readonly
+                 spellcheck="false" autocomplete="off" maxlength="40"
+                 placeholder="W1-..." title="点击修改种子">
+          <button class="btn ghost mini" id="btnSeedEdit">修改</button>
+        </div>
+        <div class="hintline">点击种子或「修改」打开弹窗；「换一批」只更换随机号</div>
+        <div class="numline" style="margin-top:8px">
           <button class="btn ghost mini" id="btnReroll">换一批</button>
         </div>
       </div>
@@ -755,6 +772,27 @@
   </div>
 </div>
 
+<!-- 种子修改弹窗 -->
+<div class="modal hide" id="seedModal">
+  <div class="modal-mask" data-act="cancel"></div>
+  <div class="modal-box seed-modal-box">
+    <div class="modal-hd">修改种子</div>
+    <div class="modal-bd">
+      <div class="seed-edit-row">
+        <input type="text" class="textin seededit" id="seedEditInput"
+               spellcheck="false" autocomplete="off" maxlength="40"
+               placeholder="W1-设置段-随机段-校验段">
+      </div>
+      <div class="seed-preview" id="seedPreview"></div>
+      <div class="seed-error hide" id="seedError">种子格式或校验不正确</div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn ghost" id="seedCancel">取消</button>
+      <button class="btn primary" id="seedOk">应用</button>
+    </div>
+  </div>
+</div>
+
 <!-- =========================================================
      生成引擎（纯逻辑，无 DOM，可在 Node 中做单元测试）
      ========================================================= -->
@@ -779,6 +817,8 @@
 
   const LEFT_BLANK_RATE = 0.15;                    // 巩固：括号落在左侧的题目占比（10%~20%）
   const OP_BLANK_RATE = { solid: 0.42 };           // 巩固节「算术运算子填空」的混入占比（默认关闭）
+  // 运算符固定顺序：保证“同设置 + 同随机种子”不受勾选顺序影响
+  const OPS_ORDER = ['+','-','*','/'];
 
   /* ---------------- 表达式求值（含优先级，严格校验中间值） ----------------
      规则：所有运算数与中间结果必须是非负整数且 <= limit；除法必须整除。
@@ -1442,7 +1482,8 @@
       for(const sec of enabled){
         const sc = {
           N: Math.max(2, Math.min(99, (sec.N | 0) || cfg.N || 20)),
-          ops: (sec.ops && sec.ops.length) ? sec.ops.slice() : ['+','-'],
+          ops: ((sec.ops && sec.ops.length) ? sec.ops.slice() : ['+','-'])
+            .sort((a, b) => OPS_ORDER.indexOf(a) - OPS_ORDER.indexOf(b)),
           maxL: Math.max(1, Math.min(3, sec.maxL | 0 || 2)),
           maxR: Math.max(1, Math.min(3, sec.maxR | 0 || 2)),
           randomN: sec.randomN !== false,
@@ -1511,20 +1552,29 @@
 <button class="fab" id="fab" aria-label="设置">设置</button>
 <div class="edge-tip" id="edgeTip"></div>
 <div class="pagetip" id="pageTip"></div>
+<script src="worksheet-data.js"></script>
+<script src="seed-codec.js"></script>
 <script id="app">
 (function(){
   'use strict';
+  if(!window.WORKSHEET_DATA || !window.SeedCodec){
+    document.body.innerHTML = '<div style="padding:40px;font:14px/1.7 system-ui,sans-serif;color:#334155">'
+      + '缺少 worksheet-data.js 或 seed-codec.js。<br>请把 index.html、worksheet-data.js、seed-codec.js 放在同一目录后再打开。</div>';
+    return;
+  }
   const $ = s => document.querySelector(s);
   const SYM = {'+':'+', '-':'−', '*':'×', '/':'÷'};
 
-  const SECTION_DEFS = [
-    {key:'basic',  name:'基础练习', count:85, N:20, ops:['+','-'], maxL:2, maxR:1, randomN:false, mixed:false, opBlank:false, compare:false},
-    {key:'solid',  name:'巩固练习', count:9,  N:20, ops:['+','-'], maxL:3, maxR:1, randomN:false, mixed:true,  opBlank:false, compare:false},
-    {key:'extend', name:'拓展练习', count:6,  N:20, ops:['+','-'], maxL:3, maxR:3, randomN:true,  mixed:true,  opBlank:true,  compare:true}
-  ];
-
-  const CLASS_NAME = '冒险岛班';
-  const DEFAULT_SEED = 20261111;
+  const DATA = window.WORKSHEET_DATA || {};
+  const CLASS_NAME = DATA.CLASS_NAME || '冒险岛班';
+  const DEFAULT_SEED = DATA.DEFAULT_SEED || 20261111;
+  const SECTION_DEFS = DATA.SECTION_DEFS || [];
+  const OP_LABEL = DATA.OP_LABEL || {'+':'＋','-':'－','*':'×','/':'÷'};
+  const RANGE_PRESETS = DATA.RANGE_PRESETS || ['5','10','20','50','99'];
+  const DEFAULT_COUNTS = DATA.DEFAULT_COUNTS || { basic:85, solid:9, extend:6 };
+  const COUNT_PRESETS = DATA.COUNT_PRESETS || {};
+  const SEC_COLS = DATA.SEC_COLS || { basic:5, solid:3, extend:2 };
+  const SEED_PRESETS = DATA.SEED_PRESETS || [];
 
   function todayText(){
     const d = new Date();
@@ -1543,9 +1593,50 @@
     title:'', showAns:false, seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
   };
 
+  function buildSeedString(data){
+    if(!window.SeedCodec) return '';
+    return window.SeedCodec.build(data || state, SEED_PRESETS);
+  }
+  function parseSeedString(value){
+    return window.SeedCodec ? window.SeedCodec.parse(value, SEED_PRESETS) : null;
+  }
+  function applySeedToState(parsed){
+    if(!parsed) return false;
+    if(parsed.kind === 'random'){
+      state.seed = parsed.seed >>> 0;
+      state.pageIdx = 0;
+      state.zoom = 1;
+      return true;
+    }
+    state.pages = parsed.pages;
+    parsed.sections.forEach(p => {
+      const cur = state.sections.find(s => s.key === p.key);
+      if(!cur) return;
+      cur.on = p.on;
+      cur.count = p.count;
+      cur.N = p.N;
+      cur.ops = p.ops.slice();
+      cur.maxL = p.maxL;
+      cur.maxR = p.maxR;
+      cur.randomN = p.randomN;
+      cur.mixed = p.mixed;
+      cur.opBlank = p.opBlank;
+      cur.compare = p.compare;
+    });
+    state.seed = parsed.seed >>> 0;
+    state.pageIdx = 0;
+    state.zoom = 1;
+    return true;
+  }
+
   const inpPages = $('#inpPages'), inpTitle = $('#inpTitle'),
         inpSeed = $('#inpSeed'), statBox = $('#statBox'), secList = $('#secList'),
         pstackEl = $('#pstack'), pagerEl = $('#pager'), pgnumsEl = $('#pgnums');
+
+  function syncSeedInput(force){
+    if(!inpSeed) return;
+    if(force || document.activeElement !== inpSeed) inpSeed.value = buildSeedString();
+  }
 
   function bindToggle(el, key, onChange){
     el.addEventListener('click', () => {
@@ -1569,23 +1660,7 @@
   $('#btnReset').addEventListener('click', resetAll);
 
   /* ---------------- 章节卡片 ---------------- */
-  const OP_LABEL = {'+':'＋','-':'－','*':'×','/':'÷'};
-  const RANGE_PRESETS = ['5','10','20','50','99'];
-  // 默认题量：基础 85 + 巩固 9 + 拓展 6 = 100。
-  // 基础内部固定为 65 右侧括号 + 10 左侧括号 + 10 左侧圆圈，按此顺序排列；
-  // 各数值范围用同一套默认值，换范围不会把题量打乱。
-  const DEFAULT_COUNTS = { basic:85, solid:9, extend:6 };
-  const COUNT_PRESETS = {
-    '5':  DEFAULT_COUNTS,
-    '10': DEFAULT_COUNTS,
-    '20': DEFAULT_COUNTS,
-    '50': DEFAULT_COUNTS,
-    '99': DEFAULT_COUNTS
-  };
-
-  // 各节每行的列数（与 .grid 的 grid-template-columns 保持一致）：
-  // 题量按整行增减，最后一排永远是满的，界面空间不浪费。
-  const SEC_COLS = { basic:5, solid:3, extend:2 };
+  // 章节默认值、题量预设与每行列数来自 worksheet-data.js
 
   function opsLabel(ops){
     return ops.map(o => OP_LABEL[o]).join('');
@@ -1916,15 +1991,73 @@
   inpTitle.addEventListener('input', () => { state.title = inpTitle.value.trim(); render(); });
   const inpDate = $('#inpDate');
   if(inpDate) inpDate.addEventListener('input', () => { state.date = inpDate.value.trim(); render(); });
-  inpSeed.addEventListener('input', () => {
-    state.seed = (parseInt(inpSeed.value) || 1) >>> 0;
+  /* ---------------- 种子修改弹窗 ---------------- */
+  const seedModal = $('#seedModal'), seedEditInput = $('#seedEditInput'),
+        seedPreview = $('#seedPreview'), seedError = $('#seedError'), seedOk = $('#seedOk');
+  const SEC_NAME = { basic:'基础', solid:'巩固', extend:'拓展' };
+
+  function seedPreviewText(parsed){
+    if(parsed.kind === 'random') return '旧版数字种子：只更换随机号，保留当前设置';
+    const lines = [parsed.pages + ' 张'];
+    parsed.sections.forEach(p => {
+      const name = SEC_NAME[p.key] || p.key;
+      if(!p.on){ lines.push(name + '：关闭'); return; }
+      const ops = p.ops.map(o => SYM[o] || o).join(' ');
+      const bits = [p.N + ' 以内', ops, '左' + p.maxL + '右' + p.maxR];
+      if(p.randomN) bits.push('个数随机');
+      bits.push(p.mixed ? '运算子混合' : '单一运算子');
+      if(p.opBlank) bits.push('运算子可空');
+      if(p.key === 'extend' && p.compare) bits.push('关系运算子');
+      lines.push(name + '：' + p.count + ' 题 · ' + bits.join(' · '));
+    });
+    return lines.join('\n');
+  }
+  function updateSeedPreview(){
+    const parsed = parseSeedString(seedEditInput.value);
+    const ok = !!parsed;
+    seedOk.disabled = !ok;
+    seedError.classList.toggle('hide', ok);
+    if(!parsed){ seedPreview.textContent = ''; return; }
+    seedPreview.textContent = seedPreviewText(parsed);
+  }
+  function openSeedModal(){
+    seedEditInput.value = buildSeedString();
+    updateSeedPreview();
+    seedModal.classList.remove('hide');
+    seedEditInput.focus();
+    seedEditInput.select();
+  }
+  function closeSeedModal(){ seedModal.classList.add('hide'); }
+  function applySeedFromModal(){
+    const parsed = parseSeedString(seedEditInput.value);
+    if(!parsed) return;
+    applySeedToState(parsed);
+    closeSeedModal();
+    syncControls();
+    buildSecList();
     render();
+    syncSeedInput(true);
+  }
+
+  inpSeed.addEventListener('click', openSeedModal);
+  $('#btnSeedEdit').addEventListener('click', openSeedModal);
+  seedEditInput.addEventListener('input', updateSeedPreview);
+  seedEditInput.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){ e.preventDefault(); if(!seedOk.disabled) applySeedFromModal(); }
+  });
+  seedOk.addEventListener('click', applySeedFromModal);
+  $('#seedCancel').addEventListener('click', closeSeedModal);
+  seedModal.addEventListener('click', e => {
+    if(e.target.dataset.act === 'cancel' || e.target.id === 'seedModal') closeSeedModal();
+  });
+  document.addEventListener('keydown', e => {
+    if(e.key === 'Escape' && !seedModal.classList.contains('hide')) closeSeedModal();
   });
 
   $('#btnReroll').addEventListener('click', () => {
-    state.seed = (Math.floor(Math.random() * 1e9)) >>> 0;
-    inpSeed.value = state.seed;
+    state.seed = (Math.floor(Math.random() * 0xFFFFFFFF) >>> 0) || 1;
     render();
+    syncSeedInput(true);
   });
   $('#btnPrint').addEventListener('click', () => {
     const old = document.title;
@@ -2225,7 +2358,7 @@
       + page.sections.map(s => sectionHTML(s, fill)).join('')
       + '<div class="p-foot">'
       +   '<span>' + CLASS_NAME + '　日期：' + dateTxt + '</span>'
-      +   '<span>种子 ' + cfg.seed + '　第 ' + (i + 1) + ' / ' + totalPages + ' 页</span>'
+      +   '<span>种子 ' + esc(cfg.seedText || cfg.seed) + '　第 ' + (i + 1) + ' / ' + totalPages + ' 页</span>'
       + '</div>'
       + '</div>';
   }
@@ -2537,6 +2670,7 @@
 
   function render(){
     const cfg = Object.assign({}, state, {
+      seedText: buildSeedString(),
       sections: state.sections
         .filter(x => x.on && x.count > 0)
         .map(x => ({
@@ -2557,6 +2691,7 @@
       statBox.innerHTML = '当前没有可生成的题目';
       state.pageIdx = 0;
       applyPageView();          // 清空页码、隐藏翻页条
+      syncSeedInput();
       persistSettings();
       return;
     }
@@ -2582,6 +2717,7 @@
     });
     updateStat(totalItems, totalPaper);
     applyPageView();
+    syncSeedInput();
     persistSettings();
   }
 
@@ -2804,7 +2940,7 @@
   const LS_SET = 'mathws.settings.v1', LS_ARC = 'mathws.archives.v1';
   const LS_COUNTS = 'mathws.counts.v3';   // 默认题量升级标记：只迁移一次
   const LS_PREFS = 'mathws.prefs.v2';     // 范围 20 以内 + 运算符填空默认开：只迁移一次
-  const LS_LAYOUT = 'mathws.layout.v7';   // 默认 85/9/6 + 固定左侧各 10：只迁移一次
+  const LS_LAYOUT = 'mathws.layout.v8';   // 巩固默认勾选运算子填空：只迁移一次
   const SEC_KEYS = ['count','N','ops','maxL','maxR','randomN','mixed','opBlank','compare'];
   function lsRead(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
   function lsWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -2873,15 +3009,15 @@
     return o;
   }
 
-  // 版式升级（v7）：默认题量改为基础 85 / 巩固 9 / 拓展 6，基础 65 + 10 + 10。
-  // 只迁移一次；之后用户自己改过的题量不会被覆盖。
+  // 版式升级（v8）：巩固练习默认勾选「算术运算子填空」。
+  // 只迁移一次；之后用户自己的勾选不会被覆盖。
   function migrateLayout(o){
     try { if(localStorage.getItem(LS_LAYOUT)) return o; } catch(e){}
     if(o && Array.isArray(o.sections)){
       o.sections = o.sections.filter(s => s && s.key !== 'basicOp');
       o.sections.forEach(s => {
         if(DEFAULT_COUNTS[s.key] != null) s.count = DEFAULT_COUNTS[s.key];
-        if(s.key === 'solid') s.opBlank = false;   // 保证 3 题都有“先算哪两数”折线图
+        if(s.key === 'solid') s.opBlank = true;
       });
     }
     try { localStorage.setItem(LS_LAYOUT, '1'); } catch(e){}
@@ -2897,7 +3033,7 @@
   function syncControls(){
     inpPages.value = state.pages;
     syncPageStepper();
-    inpSeed.value = state.seed;
+    syncSeedInput(true);
     inpTitle.value = state.title;
     const dt = $('#inpDate'); if(dt) dt.value = state.date;
     $('#tgAns').classList.toggle('on', state.showAns);
@@ -2912,7 +3048,7 @@
     const counts = on.length
       ? on.map(s => (NAME[s.key] || s.key) + s.count).join('·')
       : '无题目';
-    const seed = d.seed != null ? d.seed : '—';
+    const seed = d.seed != null ? buildSeedString(d) : '—';
     return counts + ' · 种子 ' + seed;
   }
   function archTime(a){
@@ -3050,13 +3186,13 @@
       return isNaN(n) ? d : Math.max(lo, Math.min(hi, n));
     };
     const bool = v => v === '1' || v === 'true' || v === 'on';
+    const seedParam = ('seed' in q) ? q.seed : null;
 
     if('pages' in q) state.pages = num(q.pages, 1, 1, 5);
     if('n'     in q){
       const v = num(q.n, 20, 2, 99);
       state.sections.forEach(x => { x.N = v; });
     }
-    if('seed'  in q) state.seed = num(q.seed, 1, 0, 4294967295);
     if('ans'   in q) state.showAns = bool(q.ans);
     if('title' in q) state.title = q.title;
     if('date'  in q) state.date = q.date;
@@ -3073,6 +3209,16 @@
       const v = q[x.key];
       if(v != null && v !== '') x.count = Math.max(0, Math.min(100, parseInt(v) || 0));
     });
+
+    // 完整种子优先于普通 URL 设置；纯数字种子仍按旧行为只换随机号
+    if(seedParam != null){
+      const parsed = parseSeedString(seedParam);
+      if(parsed) applySeedToState(parsed);
+      else {
+        const n = parseInt(seedParam, 10);
+        if(!isNaN(n)) state.seed = Math.max(0, Math.min(4294967295, n)) >>> 0;
+      }
+    }
 
     // 回写到控件
     syncControls();
