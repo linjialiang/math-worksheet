@@ -30,6 +30,7 @@
   .grp:last-child{margin-bottom:0}
   .lab{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;color:#334155;margin-bottom:9px}
   .lab .sub{font-weight:400;color:#94a3b8;font-size:11px}
+  .labright{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{
@@ -55,6 +56,20 @@
   }
   .seg button.on{background:#fff;color:#1d4ed8;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.1)}
   .seg button:disabled{opacity:.35;cursor:not-allowed}
+  .md-tabs{margin-bottom:12px}
+  /* 三节统一的数值范围 / 算术运算子区块 */
+  .md-shared{background:#f8fafc;border:1px solid #eef1f6;border-radius:9px;padding:11px 11px 2px;margin-bottom:12px}
+  .md-shared-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;font-size:11px;font-weight:600;color:#64748b}
+  .md-shared-hd .sub{font-weight:400;color:#94a3b8}
+  /* 选项：选项卡块 */
+  .optgrid{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+  .optcard{
+    display:flex;align-items:center;gap:7px;flex:1 1 calc(50% - 3px);min-width:100px;
+    padding:8px 9px;border:1px solid #dbe2ea;border-radius:8px;background:#fff;
+    font-size:11.5px;color:#475569;cursor:pointer;text-align:left;
+  }
+  .optcard.on{border-color:#2f6fed;background:#f2f6ff;color:#1d4ed8;font-weight:600}
+  .md-empty{font-size:11.5px;color:#94a3b8;line-height:1.5}
 
   .sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0}
   .sw .txt{font-size:12.5px;color:#334155;line-height:1.45}
@@ -152,8 +167,6 @@
   .secnum:focus{outline:none;border-color:#2f6fed;box-shadow:0 0 0 3px rgba(47,111,237,.14)}
   .chips.mini{gap:5px}
   .chips.mini .chip{padding:3px 8px;font-size:11.5px;border-radius:6px}
-  .seg.mini{padding:2px;border-radius:6px;flex:0 0 120px}
-  .seg.mini button{padding:3px 0;font-size:11.5px;border-radius:5px}
   .sw2{width:16px;height:16px;border-radius:4px;border:1px solid #cbd5e1;background:#fff;cursor:pointer;flex:0 0 16px;padding:0;position:relative}
   .sw2.on{background:#1d4ed8;border-color:#1d4ed8}
   .sw2.on::after{content:"";position:absolute;left:4px;top:1px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
@@ -264,11 +277,14 @@
   .seed-part.chk{width:34px}
   .seed-dash{color:#94a3b8;font-weight:700;line-height:1}
   .seed-code-hint{font-size:10.5px;color:#94a3b8;line-height:1.5}
+  .seed-intro{margin-bottom:10px;color:#475569;font-size:11.5px;line-height:1.65}
+  .seed-intro b{color:#1d4ed8;font-weight:600}
   .seed-preview{
     margin-top:10px;padding:8px 10px;border-radius:8px;background:#f8fafc;
     color:#64748b;font-size:11.5px;line-height:1.65;white-space:pre-line;word-break:break-all;
   }
   .seed-error{margin-top:8px;color:#dc2626;font-size:11.5px;line-height:1.5}
+  .seed-preview:empty::before{content:'输入完成后，这里会预览要找回的设置';color:#94a3b8}
   .btn.mini{
     flex:0 0 auto;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;
     padding:0 14px;font-size:12px;border-radius:8px;height:auto;
@@ -657,7 +673,7 @@
 
     <div class="scroll">
       <div class="grp">
-        <div class="lab">打印张数<span class="sub">1 张最多 100 题 · 最多 5 张</span></div>
+        <div class="lab">打印张数<span class="sub">按 5 张规则生成，只输出前 N 张（最多 5 张）</span></div>
         <div class="numline">
           <div class="stepper wide" id="pageStepper">
             <button class="stp" data-p="-1" title="减少 1 张">−</button>
@@ -669,16 +685,21 @@
       </div>
 
       <div class="grp">
-        <div class="lab">章节与题量<span class="sub" id="budgetNote">合计 0 / 100 题</span></div>
+        <div class="lab"><span>章节与题量</span>
+          <span class="labright">
+            <span class="sub" id="budgetNote">合计 0 / 100 题</span>
+            <button class="secedit" id="btnSecEdit">修改</button>
+          </span>
+        </div>
         <div class="secs" id="secList"></div>
-        <div class="hintline">点方块显示/隐藏章节；点「修改」设置该章节的数值范围、算术运算子与题型</div>
+        <div class="hintline">点方块显示/隐藏章节；点标题右侧「修改」统一设置三节：数值范围与算术运算子三节共用，其余按节设置</div>
       </div>
 
       <div class="grp">
         <div class="arow">
           <button class="btn ghost" id="btnReset">一键重置</button>
         </div>
-        <div class="hintline">恢复 1 张 · 基础 85 / 巩固 9 / 拓展 6 · 20 以内 · ＋－ · 巩固运算子填空默认开</div>
+        <div class="hintline">恢复 1 张 · 基础 85 / 巩固 9 / 拓展 6 · 20 以内 · ＋－ · 巩固运算子填空默认开 · 水印关闭</div>
       </div>
 
       <div class="grp">
@@ -693,9 +714,14 @@
       <div class="grp">
         <div class="sw">
           <div class="txt">页面水印
-            <small>A4 纸显示「龙港市玄达科技」水印</small>
+            <small>默认关闭；开启后在 A4 纸显示浅色水印，屏幕、打印与导出 PDF 均生效</small>
           </div>
           <button class="toggle" id="tgWm"></button>
+        </div>
+        <div class="lab">页面水印文字<span class="sub">最多 10 字，留空恢复默认</span></div>
+        <div class="numline">
+          <input type="text" class="textin" id="inpWmText" maxlength="10"
+                 placeholder="龙港市玄达科技" autocomplete="off" spellcheck="false">
         </div>
       </div>
 
@@ -714,13 +740,11 @@
         <div class="numline">
           <input type="text" class="textin seedin" id="inpSeed" readonly
                  spellcheck="false" autocomplete="off" maxlength="40"
-                 placeholder="W1-..." title="点击修改种子">
-          <button class="btn ghost mini" id="btnSeedEdit">修改</button>
+                 placeholder="W2-..." title="点击找回种子">
+          <button class="btn ghost mini" id="btnSeedEdit">找回</button>
+          <button class="btn ghost mini" id="btnReroll">刷新</button>
         </div>
-        <div class="hintline">点击种子或「修改」打开弹窗；「换一批」只更换随机号</div>
-        <div class="numline" style="margin-top:8px">
-          <button class="btn ghost mini" id="btnReroll">换一批</button>
-        </div>
+        <div class="hintline">点击种子或「找回」打开弹窗；「刷新」只更换随机号</div>
       </div>
 
       <div class="grp">
@@ -769,28 +793,30 @@
   </main>
 </div>
 
-<!-- 章节设置弹窗 -->
+<!-- 章节设置弹窗：三节合并，标签页切换 -->
 <div class="modal hide" id="secModal">
   <div class="modal-mask" data-act="cancel"></div>
   <div class="modal-box">
-    <div class="modal-hd" id="mdTitle">章节设置</div>
+    <div class="modal-hd">章节设置</div>
     <div class="modal-bd">
-      <div class="mrow"><span class="rl">数值范围</span>
-        <select class="sel sm" id="mdRange">
-          <option value="5">5 以内</option>
-          <option value="10">10 以内</option>
-          <option value="20">20 以内</option>
-          <option value="50">50 以内</option>
-          <option value="99">99 以内</option>
-          <option value="custom">自定义</option>
-        </select>
-        <input class="secnum hide" id="mdNum" type="number" min="2" max="99">
-        <span class="rec" id="mdRec"></span>
+      <div class="md-shared">
+        <div class="md-shared-hd">三节统一<span class="sub">确定后同时应用到基础 / 巩固 / 拓展</span></div>
+        <div class="mrow"><span class="rl">数值范围</span>
+          <select class="sel sm" id="mdRange">
+            <option value="5">5 以内</option>
+            <option value="10">10 以内</option>
+            <option value="20">20 以内</option>
+            <option value="50">50 以内</option>
+            <option value="99">99 以内</option>
+            <option value="custom">自定义</option>
+          </select>
+          <input class="secnum hide" id="mdNum" type="number" min="2" max="99">
+          <span class="rec" id="mdRec"></span>
+        </div>
+        <div class="mrow"><span class="rl">算术运算子</span><div class="chips mini" id="mdOps"></div></div>
       </div>
-      <div class="mrow"><span class="rl">算术运算子</span><div class="chips mini" id="mdOps"></div></div>
-      <div class="mrow" id="mdRowL"><span class="rl">左边运算元</span><div class="seg mini" id="mdL" data-seg="maxL"></div></div>
-      <div class="mrow" id="mdRowR"><span class="rl">右边运算元</span><div class="seg mini" id="mdR" data-seg="maxR"></div></div>
-      <div class="mrow" id="mdRowT"><span class="rl">选项</span><div class="chips mini" id="mdTgs"></div></div>
+      <div class="seg md-tabs" id="mdTabs"></div>
+      <div class="mrow" id="mdRowT"><span class="rl">选项</span><div class="optgrid" id="mdTgs"></div></div>
     </div>
     <div class="modal-ft">
       <button class="btn ghost" id="mdCancel" data-act="cancel">取消</button>
@@ -799,32 +825,33 @@
   </div>
 </div>
 
-<!-- 种子修改弹窗 -->
+<!-- 找回试卷弹窗 -->
 <div class="modal hide" id="seedModal">
   <div class="modal-mask" data-act="cancel"></div>
   <div class="modal-box seed-modal-box">
-    <div class="modal-hd">修改种子</div>
+    <div class="modal-hd">找回试卷</div>
     <div class="modal-bd">
+      <div class="seed-intro">输入或粘贴完整的<b>种子码</b>，即可找回同一套试卷：张数、题量、数值范围与选项都会按种子还原。只输入数字时，仅更换随机号，其余设置保持不变。</div>
       <div class="seed-code" id="seedCode">
         <input type="text" class="seed-part ver" id="seedVer" maxlength="2"
                autocomplete="off" spellcheck="false" placeholder="W2" aria-label="种子版本">
         <span class="seed-dash">-</span>
-        <input type="text" class="seed-part set" id="seedSet" maxlength="17"
+        <input type="text" class="seed-part set" id="seedSet" maxlength="13"
                autocomplete="off" spellcheck="false" placeholder="设置" aria-label="设置代码">
         <span class="seed-dash">-</span>
         <input type="text" class="seed-part rnd" id="seedRand" maxlength="7"
                autocomplete="off" spellcheck="false" placeholder="随机号" aria-label="随机段">
         <span class="seed-dash">-</span>
-        <input type="text" class="seed-part chk" id="seedCheck" maxlength="3"
+        <input type="text" class="seed-part chk" id="seedCheck" maxlength="2"
                autocomplete="off" spellcheck="false" placeholder="校验" aria-label="校验段">
       </div>
-      <div class="seed-code-hint">版本 2 位 · 设置 2/17 位 · 随机 7 位 · 校验 2/3 位；满 100 题的标准配置用 2 位设置码，其余用 17 位</div>
+      <div class="seed-code-hint">种子码在试卷页脚显示；格式为版本 2 位 · 设置 3/13 位 · 随机 7 位 · 校验 2 位</div>
       <div class="seed-preview" id="seedPreview"></div>
-      <div class="seed-error hide" id="seedError">种子格式或校验不正确</div>
+      <div class="seed-error hide" id="seedError">种子码不完整或校验不通过，请检查后重试</div>
     </div>
     <div class="modal-ft">
       <button class="btn ghost" id="seedCancel">取消</button>
-      <button class="btn primary" id="seedOk">应用</button>
+      <button class="btn primary" id="seedOk">找回</button>
     </div>
   </div>
 </div>
@@ -1602,7 +1629,7 @@
   const SYM = {'+':'+', '-':'−', '*':'×', '/':'÷'};
 
   const DATA = window.WORKSHEET_DATA || {};
-  const WATERMARK_TEXT = DATA.WATERMARK_TEXT || '龙港市玄达科技';
+  const DEFAULT_WM_TEXT = DATA.WATERMARK_TEXT || '龙港市玄达科技';
   const DEFAULT_SEED = DATA.DEFAULT_SEED || 20261111;
   const SECTION_DEFS = DATA.SECTION_DEFS || [];
   const OP_LABEL = DATA.OP_LABEL || {'+':'＋','-':'－','*':'×','/':'÷'};
@@ -1610,7 +1637,6 @@
   const DEFAULT_COUNTS = DATA.DEFAULT_COUNTS || { basic:85, solid:9, extend:6 };
   const COUNT_PRESETS = DATA.COUNT_PRESETS || {};
   const SEC_COLS = DATA.SEC_COLS || { basic:5, solid:3, extend:2 };
-  const SEED_PRESETS = DATA.SEED_PRESETS || [];
   const SEED_SHORT = DATA.SEED_SHORT || null;
 
   function todayText(){
@@ -1627,15 +1653,16 @@
   const state = {
     pages: 1, date: todayText(),
     sections: defaultSections(),
-    title:'', showAns:false, watermark:true, seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
+    title:'', showAns:false, watermark:false, wmText: DEFAULT_WM_TEXT,
+    seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
   };
 
   function buildSeedString(data){
     if(!window.SeedCodec) return '';
-    return window.SeedCodec.build(data || state, SEED_PRESETS, SEED_SHORT);
+    return window.SeedCodec.build(data || state, SEED_SHORT);
   }
   function parseSeedString(value){
-    return window.SeedCodec ? window.SeedCodec.parse(value, SEED_PRESETS, SEED_SHORT) : null;
+    return window.SeedCodec ? window.SeedCodec.parse(value, SEED_SHORT) : null;
   }
   function applySeedToState(parsed){
     if(!parsed) return false;
@@ -1645,7 +1672,7 @@
       state.zoom = 1;
       return true;
     }
-    state.pages = parsed.pages;
+    // 张数不进种子：只按种子恢复三节设置
     parsed.sections.forEach(p => {
       const cur = state.sections.find(s => s.key === p.key);
       if(!cur) return;
@@ -1688,6 +1715,8 @@
   function resetAll(){
     state.pages = 1;
     state.sections = defaultSections();
+    state.watermark = false;
+    state.wmText = DEFAULT_WM_TEXT;
     state.pageIdx = 0;
     state.zoom = 1;
     syncControls();
@@ -1735,7 +1764,6 @@
       +     '<button class="stp" data-act="inc" title="增加一行（' + (SEC_COLS[s.key] || 1) + ' 题，Shift 加 5 行）">+</button>'
       +   '</div>'
       +   '<span class="unit">题</span>'
-      +   '<button class="secedit" data-act="edit">修改</button>'
       + '</div>'
       + '<div class="secsum">' + secSummary(s) + '</div>'
       + '</div>';
@@ -1746,135 +1774,148 @@
     updateBudget();
   }
 
-  /* ---------------- 章节设置弹窗 ---------------- */
-  let mDraft = null, mKey = null;
+  /* ---------------- 章节设置弹窗（三节合并） ---------------- */
+  let mDrafts = null, mKey = 'basic', mShared = null;
 
-  function openSectionDialog(key){
-    const sec = state.sections.find(x => x.key === key);
-    if(!sec) return;
-    mKey = key;
-    mDraft = JSON.parse(JSON.stringify(sec));
-    $('#mdTitle').textContent = sec.name + ' · 设置';
+  function openSectionsDialog(){
+    mDrafts = {};
+    state.sections.forEach(s => { mDrafts[s.key] = JSON.parse(JSON.stringify(s)); });
+    const base = state.sections.find(s => s.key === 'basic') || state.sections[0];
+    mShared = { N: base.N, ops: base.ops.slice() };   // 三节统一：初值以基础练习为准
+    mKey = 'basic';
+    renderShared();
+    renderModalTabs();
     renderModal();
     $('#secModal').classList.remove('hide');
   }
 
-  function closeSectionDialog(){ $('#secModal').classList.add('hide'); mDraft = null; mKey = null; }
+  function closeSectionDialog(){ $('#secModal').classList.add('hide'); mDrafts = null; mShared = null; }
 
-  function renderModal(){
-    const d = mDraft; if(!d) return;
-
+  // 顶部「三节统一」区块：数值范围 + 算术运算子
+  function renderShared(){
     const sel = $('#mdRange'), num = $('#mdNum');
-    sel.value = RANGE_PRESETS.indexOf(String(d.N)) >= 0 ? String(d.N) : 'custom';
-    num.value = d.N;
+    sel.value = RANGE_PRESETS.indexOf(String(mShared.N)) >= 0 ? String(mShared.N) : 'custom';
+    num.value = mShared.N;
     num.classList.toggle('hide', sel.value !== 'custom');
-    syncMdRec();
-
     $('#mdOps').innerHTML = ['+','-','*','/'].map(o =>
-      '<button class="chip' + (d.ops.indexOf(o) >= 0 ? ' on' : '') + '" data-op="' + o + '">' + OP_LABEL[o] + '</button>').join('');
-
-    const segHTML = v => [1,2,3].map(x =>
-      '<button data-v="' + x + '"' + (v === x ? ' class="on"' : '') + '>' + x + '</button>').join('');
-    $('#mdL').innerHTML = segHTML(d.maxL);
-    $('#mdR').innerHTML = segHTML(d.maxR);
-
-    renderModalToggles();
-
-    // 形态锁死的章节只保留数值范围、算术运算子和选项
-    const fixed = !!Engine.LOCKED_SHAPE[d.key];
-    $('#mdRowL').classList.toggle('hide', fixed);
-    $('#mdRowR').classList.toggle('hide', fixed);
+      '<button class="chip' + (mShared.ops.indexOf(o) >= 0 ? ' on' : '') + '" data-op="' + o + '">' + OP_LABEL[o] + '</button>').join('');
+    syncMdRec();
   }
 
-  // 范围弹窗里的推荐题量提示
+  function renderModalTabs(){
+    if(!mDrafts) return;
+    $('#mdTabs').innerHTML = state.sections.map(s =>
+      '<button data-tab="' + s.key + '"' + (s.key === mKey ? ' class="on"' : '') + '>' + s.name + '</button>').join('');
+  }
+
+  function switchModalTab(key){
+    if(!mDrafts || !mDrafts[key]) return;
+    mKey = key;
+    renderModalTabs();
+    renderModal();
+  }
+
+  function renderModal(){
+    if(!mDrafts || !mDrafts[mKey]) return;
+    renderModalToggles();
+  }
+
+  // 共用范围下的推荐题量：按三节顺序显示
   function syncMdRec(){
-    if(!mDraft) return;
-    const rec = COUNT_PRESETS[String(mDraft.N)];
+    if(!mShared) return;
+    const rec = COUNT_PRESETS[String(mShared.N)];
     const el = $('#mdRec');
-    if(el) el.textContent = (rec && rec[mDraft.key] != null) ? '推荐 ' + rec[mDraft.key] + ' 题' : '';
+    if(!el) return;
+    el.textContent = rec
+      ? state.sections.map(s => rec[s.key]).filter(v => v != null).join(' / ') + ' 题'
+      : '';
   }
 
   function renderModalToggles(){
-    const d = mDraft; if(!d) return;
+    const d = mDrafts && mDrafts[mKey]; if(!d) return;
     // 关系运算子（＞＜＝）是拓展练习的独立选项，与算术运算子填空分开；
-    // 基础练习的题型构成固定，不再显示这些开关
+    // 基础练习的题型构成固定，没有额外选项
     const fixed = !!Engine.LOCKED_SHAPE[d.key];
     const list = [];
     if(!fixed) list.push(['randomN','个数随机'], ['mixed','算术运算子混合']);
     if(d.key === 'solid' || d.key === 'extend') list.push(['opBlank','算术运算子填空']);
     if(d.key === 'extend') list.push(['compare','关系运算子']);
-    $('#mdTgs').innerHTML = list.map(t =>
-      '<button class="chip' + (d[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('');
-    $('#mdRowT').classList.toggle('hide', !list.length);
+    $('#mdTgs').innerHTML = list.length
+      ? list.map(t => '<button class="optcard' + (d[t[0]] ? ' on' : '') + '" data-t="' + t[0] + '">' + t[1] + '</button>').join('')
+      : '<div class="md-empty">基础练习的题型固定，无额外选项</div>';
   }
 
+  $('#btnSecEdit').addEventListener('click', openSectionsDialog);
+
   $('#secModal').addEventListener('click', e => {
-    if(!mDraft) return;
+    if(!mDrafts) return;
     if(e.target.dataset.act === 'cancel' || e.target.id === 'mdCancel'){ closeSectionDialog(); return; }
     if(e.target.id === 'mdOk'){
-      const sec = state.sections.find(x => x.key === mKey);
-      if(sec){
-        const keys = Engine.LOCKED_SHAPE[mKey]
-          ? ['N','opBlank']
-          : ['N','maxL','maxR','randomN','mixed','opBlank','compare'];
-        keys.forEach(k => { sec[k] = mDraft[k]; });
-        sec.ops = mDraft.ops.slice();
-        sec.count = mDraft.count;      // 范围切换时套用的推荐题量
-        rebalanceBudget(mKey);         // 各节合计不超过 100
-      }
+      // 三节一次性提交：数值范围与算术运算子共用，其余字段按节写回
+      state.sections.forEach(sec => {
+        const d = mDrafts[sec.key]; if(!d) return;
+        ['randomN','mixed','opBlank','compare'].forEach(k => { sec[k] = d[k]; });
+        sec.N = mShared.N;
+        sec.ops = mShared.ops.slice();
+        sec.count = d.count;      // 范围切换时套用的推荐题量
+        if(sec.key === 'extend'){ // 拓展练习运算元个数固定为最大值 3
+          sec.maxL = 3;
+          sec.maxR = 3;
+        }
+      });
+      rebalanceBudget(null);      // 统一提交：不单独保护某节，从题量最大的节开始削
       closeSectionDialog();
-      buildSecList();     // 刷新卡片摘要
+      buildSecList();             // 刷新卡片摘要
       render();
       return;
     }
+    const tab = e.target.closest('[data-tab]');
+    if(tab){ switchModalTab(tab.dataset.tab); return; }
     const btn = e.target.closest('button'); if(!btn) return;
+    const d = mDrafts[mKey]; if(!d) return;
 
     if(btn.dataset.op){
-      const i = mDraft.ops.indexOf(btn.dataset.op);
-      if(i >= 0){ if(mDraft.ops.length > 1) mDraft.ops.splice(i, 1); }
-      else mDraft.ops.push(btn.dataset.op);
-      btn.classList.toggle('on', mDraft.ops.indexOf(btn.dataset.op) >= 0);
-      return;
-    }
-    if(btn.dataset.v){
-      const seg = btn.closest('[data-seg]');
-      if(seg){
-        mDraft[seg.dataset.seg] = +btn.dataset.v;
-        seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === btn));
-      }
+      const i = mShared.ops.indexOf(btn.dataset.op);
+      if(i >= 0){ if(mShared.ops.length > 1) mShared.ops.splice(i, 1); }
+      else mShared.ops.push(btn.dataset.op);
+      btn.classList.toggle('on', mShared.ops.indexOf(btn.dataset.op) >= 0);
       return;
     }
     if(btn.dataset.t){
       const k = btn.dataset.t;
-      mDraft[k] = !mDraft[k];
-      btn.classList.toggle('on', mDraft[k]);
+      d[k] = !d[k];
+      btn.classList.toggle('on', d[k]);
       return;
     }
   });
 
   $('#mdRange').addEventListener('change', e => {
-    if(!mDraft) return;
+    if(!mShared) return;
     const num = $('#mdNum');
     if(e.target.value === 'custom'){
       num.classList.remove('hide');
-      mDraft.N = Math.max(2, Math.min(99, parseInt(num.value) || 30));
+      mShared.N = Math.max(2, Math.min(99, parseInt(num.value) || 30));
       num.focus(); num.select();
     } else {
-      mDraft.N = +e.target.value;
-      // 选回预设范围时题量跟着推荐值走；自定义范围保留用户自己的题量
+      mShared.N = +e.target.value;
+      // 选回预设范围时三节题量分别跟着推荐值走；自定义范围保留各自题量
       const rec = COUNT_PRESETS[e.target.value];
-      if(rec && rec[mDraft.key] != null) mDraft.count = rec[mDraft.key];
-      num.value = mDraft.N;
+      if(rec) state.sections.forEach(sec => {
+        const d = mDrafts && mDrafts[sec.key];
+        if(d && rec[sec.key] != null) d.count = rec[sec.key];
+      });
+      num.value = mShared.N;
       num.classList.add('hide');
     }
     syncMdRec();
   });
   $('#mdNum').addEventListener('input', e => {
-    if(!mDraft) return;
-    mDraft.N = Math.max(2, Math.min(99, parseInt(e.target.value) || 2));
+    if(!mShared) return;
+    mShared.N = Math.max(2, Math.min(99, parseInt(e.target.value) || 2));
+    syncMdRec();
   });
   document.addEventListener('keydown', e => {
-    if(e.key === 'Escape' && mDraft) closeSectionDialog();
+    if(e.key === 'Escape' && mDrafts) closeSectionDialog();
   });
 
   function updateBudget(){
@@ -1939,10 +1980,6 @@
       card.classList.toggle('off', !s.on);
       if(s.on) rebalanceBudget(s.key);
       updateBudget(); render(); return;
-    }
-    if(btn.dataset.act === 'edit'){
-      openSectionDialog(s.key);
-      return;
     }
     if(btn.dataset.act === 'inc' || btn.dataset.act === 'dec'){
       const cols = SEC_COLS[s.key] || 1;
@@ -2027,9 +2064,11 @@
   });
   inpPages.addEventListener('blur', () => { inpPages.value = state.pages; });
   inpTitle.addEventListener('input', () => { state.title = inpTitle.value.trim(); render(); });
+  const inpWmText = $('#inpWmText');
+  if(inpWmText) inpWmText.addEventListener('input', () => { state.wmText = inpWmText.value; render(); });
   const inpDate = $('#inpDate');
   if(inpDate) inpDate.addEventListener('input', () => { state.date = inpDate.value.trim(); render(); });
-  /* ---------------- 种子修改弹窗 ---------------- */
+  /* ---------------- 找回试卷弹窗 ---------------- */
   const seedModal = $('#seedModal'),
         seedVer = $('#seedVer'), seedSet = $('#seedSet'),
         seedRand = $('#seedRand'), seedCheck = $('#seedCheck'),
@@ -2037,8 +2076,8 @@
   const SEC_NAME = { basic:'基础', solid:'巩固', extend:'拓展' };
 
   function seedPreviewText(parsed){
-    if(parsed.kind === 'random') return '旧版数字种子：只更换随机号，保留当前设置';
-    const lines = [parsed.pages + ' 张'];
+    if(parsed.kind === 'random') return '数字种子：只更换随机号，保留当前设置';
+    const lines = [];
     parsed.sections.forEach(p => {
       const name = SEC_NAME[p.key] || p.key;
       if(!p.on){ lines.push(name + '：关闭'); return; }
@@ -2055,19 +2094,15 @@
 
   function normSeedPart(el){
     let v = el.value.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[IL]/g, '1').replace(/O/g, '0');
-    if(el === seedCheck){
-      const max = seedVer.value === 'W1' ? 3 : 2;
-      v = v.slice(0, max);
-    }
+    if(el === seedCheck) v = v.slice(0, 2);
     if(v !== el.value) el.value = v;
   }
   function syncSeedCheckLen(){
-    const max = seedVer.value === 'W1' ? 3 : 2;
-    seedCheck.maxLength = max;
-    if(seedCheck.value.length > max) seedCheck.value = seedCheck.value.slice(0, max);
+    seedCheck.maxLength = 2;
+    if(seedCheck.value.length > 2) seedCheck.value = seedCheck.value.slice(0, 2);
   }
   function syncSeedSetWidth(){
-    const len = Math.max(2, Math.min(17, seedSet.value.length));
+    const len = Math.max(2, Math.min(13, seedSet.value.length));
     seedSet.style.width = 'calc(' + len + 'ch + 10px)';
   }
   function seedFromParts(){
@@ -2137,7 +2172,7 @@
     normSeedPart(el);
     refreshSeedCode();
     if(el === seedVer) focusNextSeedPart(el, seedSet, 2);
-    else if(el === seedSet) focusNextSeedPart(el, seedRand, 17);
+    else if(el === seedSet) focusNextSeedPart(el, seedRand, 13);
     else if(el === seedRand) focusNextSeedPart(el, seedCheck, 7);
   }
   function backspacePrevSeedPart(e, current, prev){
@@ -2477,7 +2512,8 @@
 
   // A4 水印：五个相同文字，同角度、同字号；四角超出纸张边缘的部分自动裁切
   function watermarkSVG(){
-    if(!state.watermark || !WATERMARK_TEXT) return '';
+    if(!state.watermark) return '';
+    const text = (state.wmText || '').trim() || DEFAULT_WM_TEXT;
     const pos = [
       [120, 190],  // 左上
       [674, 190],  // 右上
@@ -2491,7 +2527,7 @@
           '<text x="' + x + '" y="' + y + '" text-anchor="middle" dominant-baseline="middle" '
           + 'transform="rotate(-28 ' + x + ' ' + y + ')" fill="#0f172a" opacity=".035" '
           + 'font-size="64" font-weight="700" letter-spacing="10" '
-          + 'font-family="Segoe UI, Microsoft YaHei, sans-serif">' + esc(WATERMARK_TEXT) + '</text>'
+          + 'font-family="Segoe UI, Microsoft YaHei, sans-serif">' + esc(text) + '</text>'
         ).join('')
       + '</svg>';
   }
@@ -2823,6 +2859,7 @@
 
   function render(){
     const cfg = Object.assign({}, state, {
+      pages: 5,                 // 固定按 5 张的规则生成，实际展示/打印前 state.pages 张
       seedText: buildSeedString(),
       sections: state.sections
         .filter(x => x.on && x.count > 0)
@@ -2849,7 +2886,7 @@
       return;
     }
 
-    lastPages = Engine.makeWorksheet(cfg);
+    lastPages = Engine.makeWorksheet(cfg).slice(0, state.pages);   // 先按 5 张生成，再取前 N 张
 
     let html = '';
     lastPages.forEach((p, i) => { html += pageHTML(p, i, lastPages.length, cfg, title, state.showAns); });
@@ -3094,6 +3131,7 @@
   const LS_COUNTS = 'mathws.counts.v3';   // 默认题量升级标记：只迁移一次
   const LS_PREFS = 'mathws.prefs.v2';     // 范围 20 以内 + 运算符填空默认开：只迁移一次
   const LS_LAYOUT = 'mathws.layout.v8';   // 巩固默认勾选运算子填空：只迁移一次
+  const LS_WM = 'mathws.wm.v1';           // 水印默认隐藏：只迁移一次
   const SEC_KEYS = ['count','N','ops','maxL','maxR','randomN','mixed','opBlank','compare'];
   function lsRead(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
   function lsWrite(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -3101,7 +3139,7 @@
   function snapshot(){
     return {
       pages: state.pages, date: state.date, title: state.title,
-      showAns: state.showAns, watermark: state.watermark, seed: state.seed,
+      showAns: state.showAns, watermark: state.watermark, wmText: state.wmText, seed: state.seed,
       sections: state.sections.map(s => {
         const o = { key: s.key, on: s.on };
         SEC_KEYS.forEach(k => { o[k] = s[k]; });
@@ -3111,7 +3149,7 @@
   }
   function applySnapshot(o){
     if(!o || typeof o !== 'object') return false;
-    ['pages','date','title','showAns','watermark','seed'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
+    ['pages','date','title','showAns','watermark','wmText','seed'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
     if(Array.isArray(o.sections)) o.sections.forEach(sv => {
       const cur = state.sections.find(x => x.key === sv.key);
       if(!cur) return;
@@ -3121,6 +3159,13 @@
     state.sections.forEach(x => {
       if(!(x.N >= 2)) x.N = 20;
       if(x.N > 99) x.N = 99;
+      // 拓展练习的左右运算元个数不再单独设置，统一按最大值 3
+      if(x.key === 'extend'){ x.maxL = 3; x.maxR = 3; }
+      // 引擎会强制锁定的形态字段（界面已不可改）也归一到锁定值，避免种子被隐藏字段拖成完整设置段
+      const lock = Engine.LOCKED_SHAPE[x.key];
+      if(lock) Object.keys(lock).forEach(k => { x[k] = lock[k]; });
+      if(x.key === 'basic') x.opBlank = false;   // 基础练习不使用该字段
+      if(x.key !== 'extend') x.compare = false;
     });
     state.pageIdx = 0; state.zoom = 1;
     return true;
@@ -3155,7 +3200,7 @@
         const newRec = COUNT_PRESETS['20'];
         if(oldRec && newRec && s.count === oldRec[s.key]) s.count = newRec[s.key];
         s.N = 20;
-        if(s.key === 'basic' || s.key === 'solid') s.opBlank = true;
+        if(s.key === 'solid') s.opBlank = true;
       });
     }
     try { localStorage.setItem(LS_PREFS, '1'); } catch(e){}
@@ -3177,6 +3222,15 @@
     return o;
   }
 
+  // 水印默认隐藏（v1）：只强制关闭一次，覆盖旧版本保存下来的开启状态；
+  // 之后用户手动开启会正常记住，不再被覆盖。
+  function migrateWatermark(o){
+    try { if(localStorage.getItem(LS_WM)) return o; } catch(e){}
+    if(o && typeof o === 'object') o.watermark = false;
+    try { localStorage.setItem(LS_WM, '1'); } catch(e){}
+    return o;
+  }
+
   let saveTimer = null;
   function persistSettings(){
     clearTimeout(saveTimer);
@@ -3191,6 +3245,7 @@
     const dt = $('#inpDate'); if(dt) dt.value = state.date;
     $('#tgAns').classList.toggle('on', state.showAns);
     $('#tgWm').classList.toggle('on', state.watermark);
+    const wt = $('#inpWmText'); if(wt) wt.value = state.wmText || '';
     syncAnsToggles();
   }
 
@@ -3378,7 +3433,7 @@
     syncControls();
   }
 
-  applySnapshot(migrateLayout(migratePrefs(migrateDefaultCounts(lsRead(LS_SET, null)))));   // 先恢复上次的设置（localStorage）
+  applySnapshot(migrateWatermark(migrateLayout(migratePrefs(migrateDefaultCounts(lsRead(LS_SET, null))))));   // 先恢复上次的设置（localStorage）
   state.date = todayText();              // 刷新一律回到今天，仍可在面板里手动修改
   applyQuery();                          // URL 参数优先级更高（N 已在内部限制为 99）
   buildSecList();

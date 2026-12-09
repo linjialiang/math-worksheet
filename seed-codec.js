@@ -1,32 +1,39 @@
 /*
  * 种子编解码：W2 = 设置代码 + 随机号 + 校验
- * 标准 100 题卷使用固定 2 位短码；其他设置退回 17 位完整设置段。
- * 兼容旧版 1 位预设短码、W1 完整种子和纯数字种子。
+ * 设置段只有两种：标准 100 题卷用固定 3 位短码，其余用 13 位完整设置段。
+ * 张数不进入种子：题目统一按 5 张的规则生成，面板里的张数只决定展示/打印前几张。
+ * 纯数字种子仍可作为“只更换随机号”的快捷输入；旧版 1 位/2 位短码、17 位完整段与 W1 种子不再支持。
  */
 (function(){
   'use strict';
 
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
-  const V1 = 'W1', V2 = 'W2';
-  const SETTINGS_LEN = 17;
-  const SHORT_SETTINGS_LEN = 2;
+  const VERSION = 'W2';
+  const SETTINGS_LEN = 13;
+  const SHORT_SETTINGS_LEN = 3;
   const RANDOM_LEN = 7;
-  const CHECK_LEN_W1 = 3;
-  const CHECK_LEN_W2 = 2;
-  const TOTAL_W1 = SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W1;
-  const TOTAL_W2_LEGACY_SHORT = 1 + RANDOM_LEN + CHECK_LEN_W2;
-  const TOTAL_W2_SHORT = SHORT_SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W2;
-  const TOTAL_W2_FULL = SETTINGS_LEN + RANDOM_LEN + CHECK_LEN_W2;
+  const CHECK_LEN = 2;
+  const TOTAL_SHORT = SHORT_SETTINGS_LEN + RANDOM_LEN + CHECK_LEN;
+  const TOTAL_FULL = SETTINGS_LEN + RANDOM_LEN + CHECK_LEN;
 
   const SECTION_KEYS = ['basic','solid','extend'];
   const OPS_ORDER = ['+','-','*','/'];
-  const SECTION_FIELDS = [
-    ['on',1], ['count',7], ['N',7], ['opsMask',4],
-    ['maxL',2], ['maxR',2], ['randomN',1], ['mixed',1],
-    ['opBlank',1], ['compare',1]
-  ];
-  const SETTINGS_BITS = 3 + SECTION_KEYS.length *
-    SECTION_FIELDS.reduce((a, f) => a + f[1], 0);
+  // 各节实际可变的字段；引擎锁死的形态字段不再写入种子（见 FIXED_SHAPE）
+  const SECTION_FIELDS = {
+    basic:  [['on',1], ['count',7], ['N',7], ['opsMask',4]],
+    solid:  [['on',1], ['count',7], ['N',7], ['opsMask',4], ['opBlank',1]],
+    extend: [['on',1], ['count',7], ['N',7], ['opsMask',4],
+             ['randomN',1], ['mixed',1], ['opBlank',1], ['compare',1]]
+  };
+  const SETTINGS_BITS = SECTION_KEYS.reduce((a, key) =>
+    a + SECTION_FIELDS[key].reduce((x, f) => x + f[1], 0), 0);
+
+  // 引擎锁定 / 固定值：解码时直接补回，不占种子位数
+  const FIXED_SHAPE = {
+    basic:  { maxL:2, maxR:1, randomN:false, mixed:false, opBlank:false, compare:false },
+    solid:  { maxL:3, maxR:1, randomN:false, mixed:true,  compare:false },
+    extend: { maxL:3, maxR:3 }
+  };
 
   const clampInt = (v, lo, hi) => Math.max(lo, Math.min(hi, v | 0));
 
@@ -70,24 +77,24 @@
     }
     return h >>> 0;
   }
-  const checksum15 = str => (hash(str) >>> 17) & 0x7fff;
   const checksum10 = str => (hash(str) >>> 17) & 0x3ff;
 
   function packSettings(data){
     const sections = data.sections || [];
-    const fields = [[clampInt((data.pages | 0) || 1, 1, 5) - 1, 3]];
+    const fields = [];
     SECTION_KEYS.forEach(key => {
       const s = sections.find(x => x.key === key) || {};
       fields.push([s.on !== false ? 1 : 0, 1]);
       fields.push([clampInt(s.count | 0, 0, 100), 7]);
       fields.push([clampInt((s.N | 0) || 20, 2, 99), 7]);
       fields.push([opsToMask(s.ops), 4]);
-      fields.push([clampInt((s.maxL | 0) || 1, 1, 3) - 1, 2]);
-      fields.push([clampInt((s.maxR | 0) || 1, 1, 3) - 1, 2]);
-      fields.push([s.randomN ? 1 : 0, 1]);
-      fields.push([s.mixed ? 1 : 0, 1]);
-      fields.push([s.opBlank ? 1 : 0, 1]);
-      fields.push([s.compare ? 1 : 0, 1]);
+      if(key === 'solid') fields.push([s.opBlank ? 1 : 0, 1]);
+      if(key === 'extend'){
+        fields.push([s.randomN ? 1 : 0, 1]);
+        fields.push([s.mixed ? 1 : 0, 1]);
+        fields.push([s.opBlank ? 1 : 0, 1]);
+        fields.push([s.compare ? 1 : 0, 1]);
+      }
     });
     let v = 0n;
     fields.forEach(([val, bits]) => {
@@ -104,45 +111,32 @@
       pos += n;
       return val;
     };
-    const pages = clampInt(read(3) + 1, 1, 5);
     const sections = [];
     SECTION_KEYS.forEach(key => {
-      sections.push({
+      const o = {
         key,
         on: !!read(1),
         count: clampInt(read(7), 0, 100),
         N: clampInt(read(7), 2, 99),
-        ops: maskToOps(read(4)),
-        maxL: clampInt(read(2) + 1, 1, 3),
-        maxR: clampInt(read(2) + 1, 1, 3),
-        randomN: !!read(1),
-        mixed: !!read(1),
-        opBlank: !!read(1),
-        compare: !!read(1)
-      });
+        ops: maskToOps(read(4))
+      };
+      Object.assign(o, FIXED_SHAPE[key]);
+      if(key === 'solid') o.opBlank = !!read(1);
+      if(key === 'extend'){
+        o.randomN = !!read(1);
+        o.mixed = !!read(1);
+        o.opBlank = !!read(1);
+        o.compare = !!read(1);
+      }
+      sections.push(o);
     });
-    return { pages, sections };
-  }
-
-  let presetSource = null;
-  let presetByCode = null;
-  function preparePresets(presets){
-    if(presetSource === presets) return;
-    presetSource = presets;
-    presetByCode = new Map();
-    (presets || []).forEach(p => presetByCode.set(p.code, p));
-  }
-
-  function clonePreset(p){
-    return {
-      pages: p.pages,
-      sections: (p.sections || []).map(s => Object.assign({}, s, { ops: (s.ops || []).slice() }))
-    };
+    return { sections };
   }
 
   const SHAPE_KEYS = ['maxL','maxR','randomN','mixed','opBlank','compare'];
 
-  // 标准 100 题卷 -> 固定 2 位短码；不满足条件返回 null（走 17 位完整设置段）
+  // 标准 100 题卷 -> 固定 3 位短码；不满足条件返回 null（走 13 位完整设置段）
+  // 维度：巩固「运算子填空」2 种 + 拓展四个选项 16 种，总量 7×5×15×2×16 = 16800
   function encodeShortSettings(data, shortMap){
     if(!shortMap) return null;
     const templates = shortMap.countTemplates || [];
@@ -152,7 +146,6 @@
     if(!templates.length || !ranges.length || !opsList.length) return null;
 
     const src = data || {};
-    if(clampInt(src.pages | 0 || 1, 1, 5) !== 1) return null;
 
     const sections = src.sections || [];
     const find = key => sections.find(x => x && x.key === key);
@@ -177,6 +170,9 @@
     const oi = opsList.findIndex(o => opsToMask(o) === mask);
     if(oi < 0) return null;
 
+    const extOrder = shortMap.extendShapeOrder || ['randomN','mixed','opBlank','compare'];
+    const extMax = 1 << extOrder.length;
+
     const pairs = [['basic', b], ['solid', s], ['extend', e]];
     for(const [key, section] of pairs){
       const d = defaults[key];
@@ -184,15 +180,25 @@
       for(const k of SHAPE_KEYS){
         if(k === 'maxL' || k === 'maxR'){
           if((section[k] | 0) !== d[k]) return null;
+        }else if(key === 'solid' && k === 'opBlank'){
+          continue;                      // 巩固：运算子填空进入短码维度
+        }else if(key === 'extend' && extOrder.indexOf(k) >= 0){
+          continue;                      // 拓展：四个选项进入短码维度
         }else if((section[k] !== false) !== !!d[k]){
           return null;
         }
       }
     }
 
+    const solidBit = s.opBlank === false ? 0 : 1;
+    let extBits = 0;
+    extOrder.forEach(k => { extBits = (extBits << 1) | (e[k] !== false ? 1 : 0); });
+
     let idx = ti;
     idx = idx * ranges.length + ri;
     idx = idx * opsList.length + oi;
+    idx = idx * 2 + solidBit;
+    idx = idx * extMax + extBits;
     return encodeBase32(BigInt(idx), SHORT_SETTINGS_LEN);
   }
 
@@ -204,13 +210,18 @@
     const defaults = shortMap.sectionDefaults || {};
     if(!templates.length || !ranges.length || !opsList.length) return null;
 
+    const extOrder = shortMap.extendShapeOrder || ['randomN','mixed','opBlank','compare'];
+    const extMax = 1 << extOrder.length;
+
     const bits = decodeBase32(token);
     if(bits === null) return null;
     const idx = Number(bits);
     if(!Number.isSafeInteger(idx)) return null;
-    if(idx < 0 || idx >= templates.length * ranges.length * opsList.length) return null;
+    if(idx < 0 || idx >= templates.length * ranges.length * opsList.length * 2 * extMax) return null;
 
     let rest = idx;
+    const extBits = rest % extMax; rest = Math.floor(rest / extMax);
+    const solidBit = rest % 2; rest = Math.floor(rest / 2);
     const oi = rest % opsList.length; rest = Math.floor(rest / opsList.length);
     const ri = rest % ranges.length; rest = Math.floor(rest / ranges.length);
     const ti = rest;
@@ -221,33 +232,34 @@
     const ops = (opsList[oi] || []).slice();
     if(!ops.length) return null;
 
-    const mk = (key, count, on) => Object.assign(
+    const extShape = {};
+    extOrder.forEach((k, i) => { extShape[k] = ((extBits >> (extOrder.length - 1 - i)) & 1) === 1; });
+
+    const mk = (key, count, on, extra) => Object.assign(
       { key, on, count, N, ops: ops.slice() },
-      defaults[key] || {}
+      defaults[key] || {},
+      extra || {}
     );
     return {
-      pages: 1,
       sections: [
         mk('basic', t.basic, true),
-        mk('solid', t.solid, !!t.solidOn),
-        mk('extend', t.extend, !!t.extendOn)
+        mk('solid', t.solid, !!t.solidOn, { opBlank: !!solidBit }),
+        mk('extend', t.extend, !!t.extendOn, extShape)
       ]
     };
   }
 
-  function build(data, presets, shortMap){
-    preparePresets(presets);
+  function build(data, shortMap){
     const src = data || {};
-    const shortToken = encodeShortSettings(src, shortMap);
-    const token = shortToken || encodeBase32(packSettings(src), SETTINGS_LEN);
+    const token = encodeShortSettings(src, shortMap)
+      || encodeBase32(packSettings(src), SETTINGS_LEN);
     const randomCode = encodeBase32(BigInt((Number(src.seed) || 0) >>> 0), RANDOM_LEN);
-    const checkCode = encodeBase32(BigInt(checksum10(V2 + token + randomCode)), CHECK_LEN_W2);
-    return V2 + '-' + token + '-' + randomCode + '-' + checkCode;
+    const checkCode = encodeBase32(BigInt(checksum10(VERSION + token + randomCode)), CHECK_LEN);
+    return VERSION + '-' + token + '-' + randomCode + '-' + checkCode;
   }
 
-  function parse(value, presets, shortMap){
+  function parse(value, shortMap){
     if(value == null) return null;
-    preparePresets(presets);
     let raw = String(value).trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
     if(!raw) return null;
     raw = raw.replace(/[IL]/g, '1').replace(/O/g, '0');
@@ -258,29 +270,11 @@
       return { kind:'random', seed: n >>> 0 };
     }
 
-    if(raw.indexOf(V1) === 0){
-      const body = raw.slice(V1.length);
-      if(body.length !== TOTAL_W1) return null;
-      const settingsCode = body.slice(0, SETTINGS_LEN);
-      const randomCode = body.slice(SETTINGS_LEN, SETTINGS_LEN + RANDOM_LEN);
-      const checkCode = body.slice(SETTINGS_LEN + RANDOM_LEN);
-      const sBits = decodeBase32(settingsCode);
-      const rBits = decodeBase32(randomCode);
-      const cBits = decodeBase32(checkCode);
-      if(sBits === null || rBits === null || cBits === null) return null;
-      if(sBits >= (1n << BigInt(SETTINGS_BITS))) return null;
-      if(rBits >= (1n << 32n)) return null;
-      if(Number(cBits) !== checksum15(V1 + settingsCode + randomCode)) return null;
-      const unpacked = unpackSettings(sBits);
-      return { kind:'full', pages: unpacked.pages, sections: unpacked.sections, seed: Number(rBits) >>> 0, version:1 };
-    }
-
-    if(raw.indexOf(V2) !== 0) return null;
-    const body = raw.slice(V2.length);
-    const legacyShort = body.length === TOTAL_W2_LEGACY_SHORT;
-    const short = body.length === TOTAL_W2_SHORT;
-    if(!legacyShort && !short && body.length !== TOTAL_W2_FULL) return null;
-    const tokenLen = legacyShort ? 1 : (short ? SHORT_SETTINGS_LEN : SETTINGS_LEN);
+    if(raw.indexOf(VERSION) !== 0) return null;
+    const body = raw.slice(VERSION.length);
+    const short = body.length === TOTAL_SHORT;
+    if(!short && body.length !== TOTAL_FULL) return null;
+    const tokenLen = short ? SHORT_SETTINGS_LEN : SETTINGS_LEN;
     const token = body.slice(0, tokenLen);
     const randomCode = body.slice(tokenLen, tokenLen + RANDOM_LEN);
     const checkCode = body.slice(tokenLen + RANDOM_LEN);
@@ -288,25 +282,18 @@
     const cBits = decodeBase32(checkCode);
     if(rBits === null || cBits === null) return null;
     if(rBits >= (1n << 32n)) return null;
-    if(Number(cBits) !== checksum10(V2 + token + randomCode)) return null;
-
-    if(legacyShort){
-      const preset = presetByCode.get(token);
-      if(!preset) return null;
-      const cloned = clonePreset(preset);
-      return { kind:'full', pages: cloned.pages, sections: cloned.sections, seed: Number(rBits) >>> 0, version:2, preset: preset.code };
-    }
+    if(Number(cBits) !== checksum10(VERSION + token + randomCode)) return null;
 
     if(short){
       const decoded = decodeShortSettings(token, shortMap);
       if(!decoded) return null;
-      return { kind:'full', pages: decoded.pages, sections: decoded.sections, seed: Number(rBits) >>> 0, version:2 };
+      return { kind:'full', sections: decoded.sections, seed: Number(rBits) >>> 0, version:2 };
     }
 
     const sBits = decodeBase32(token);
     if(sBits === null || sBits >= (1n << BigInt(SETTINGS_BITS))) return null;
     const unpacked = unpackSettings(sBits);
-    return { kind:'full', pages: unpacked.pages, sections: unpacked.sections, seed: Number(rBits) >>> 0, version:2 };
+    return { kind:'full', sections: unpacked.sections, seed: Number(rBits) >>> 0, version:2 };
   }
 
   function split(value){
@@ -319,30 +306,16 @@
 
     const valid = s => s.length > 0 && decodeBase32(s) !== null;
 
-    if(raw.indexOf(V1) === 0){
-      const body = raw.slice(V1.length);
-      if(body.length !== TOTAL_W1) return null;
-      const settings = body.slice(0, SETTINGS_LEN);
-      const random = body.slice(SETTINGS_LEN, SETTINGS_LEN + RANDOM_LEN);
-      const check = body.slice(SETTINGS_LEN + RANDOM_LEN);
-      if(!valid(settings) || !valid(random) || !valid(check)) return null;
-      return { kind:'full', version:V1, settings, random, check };
-    }
-
-    if(raw.indexOf(V2) === 0){
-      const body = raw.slice(V2.length);
-      const legacyShort = body.length === TOTAL_W2_LEGACY_SHORT;
-      const short = body.length === TOTAL_W2_SHORT;
-      if(!legacyShort && !short && body.length !== TOTAL_W2_FULL) return null;
-      const tokenLen = legacyShort ? 1 : (short ? SHORT_SETTINGS_LEN : SETTINGS_LEN);
-      const settings = body.slice(0, tokenLen);
-      const random = body.slice(tokenLen, tokenLen + RANDOM_LEN);
-      const check = body.slice(tokenLen + RANDOM_LEN);
-      if(!valid(settings) || !valid(random) || !valid(check)) return null;
-      return { kind:'full', version:V2, settings, random, check };
-    }
-
-    return null;
+    if(raw.indexOf(VERSION) !== 0) return null;
+    const body = raw.slice(VERSION.length);
+    const short = body.length === TOTAL_SHORT;
+    if(!short && body.length !== TOTAL_FULL) return null;
+    const tokenLen = short ? SHORT_SETTINGS_LEN : SETTINGS_LEN;
+    const settings = body.slice(0, tokenLen);
+    const random = body.slice(tokenLen, tokenLen + RANDOM_LEN);
+    const check = body.slice(tokenLen + RANDOM_LEN);
+    if(!valid(settings) || !valid(random) || !valid(check)) return null;
+    return { kind:'full', version:VERSION, settings, random, check };
   }
 
   window.SeedCodec = { build, parse, split };
