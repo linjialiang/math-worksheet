@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>算术练习卷生成器 · A4 可打印</title>
+<title>小学数学试卷集合 · A4 可打印</title>
 <style>
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -56,6 +56,7 @@
   }
   .seg button.on{background:#fff;color:#1d4ed8;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.1)}
   .seg button:disabled{opacity:.35;cursor:not-allowed}
+  .paper-switch{margin-bottom:14px}
   .md-tabs{margin-bottom:12px}
   /* 三节统一的数值范围 / 算术运算子区块 */
   .md-shared{background:#f8fafc;border:1px solid #eef1f6;border-radius:9px;padding:11px 11px 2px;margin-bottom:12px}
@@ -360,6 +361,9 @@
   .sec[data-key="basic"] .grid{grid-template-columns:repeat(5,1fr);gap:0 3mm}
   .sec[data-key="solid"] .grid{grid-template-columns:repeat(3,1fr);gap:1mm 4mm}
   .sec[data-key="extend"] .grid{grid-template-columns:repeat(2,1fr)}
+  .geo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:4mm 7mm}
+  .geo-q{min-height:34mm;border:1px solid #dbe5f1;border-radius:5px;padding:3.2mm 4mm;display:flex;flex-direction:column;gap:2mm;font-size:12px}
+  .geo-q .g-prompt{font-weight:600;line-height:1.45}.geo-q svg{height:18mm;max-width:100%;align-self:center;overflow:visible}.geo-q .g-answer{color:#dc2626;font-weight:700}.geo-q .g-line{display:inline-block;min-width:38px;border-bottom:1px solid #475569;height:15px;vertical-align:middle}
   /* 行高按「要不要动手画」分开：基础 1.1 倍紧凑，巩固 2.0 倍、拓展 1.7 倍。
      巩固/拓展题内容靠上对齐，标题到第一行字的距离与基础一致，
      多出的空白全部落在表达式下方，留给孩子列竖式、画图。 */
@@ -667,11 +671,16 @@
   <!-- ============ 参数面板 ============ -->
   <aside class="panel">
     <div class="brand">
-      <h1>算术练习卷生成器</h1>
-      <p>A4 · 每张最多 100 题 · 三节可独立配置数值范围与题型</p>
+      <h1>小学数学试卷集合</h1>
+      <p>A4 · 算术练习与低年级图形理解 · 可复现随机试卷</p>
     </div>
 
     <div class="scroll">
+      <div class="grp paper-switch">
+        <div class="lab">试卷类型</div>
+        <div class="seg" id="paperSwitch"><button data-paper="arithmetic" class="on">算术练习</button><button data-paper="geometry">图形理解（1–2年级）</button></div>
+        <div class="hintline" id="paperHint">算术题可按章节、范围与运算子配置</div>
+      </div>
       <div class="grp">
         <div class="lab">打印张数<span class="sub">按 5 张规则生成，只输出前 N 张（最多 5 张）</span></div>
         <div class="numline">
@@ -1654,7 +1663,7 @@
     pages: 1, date: todayText(),
     sections: defaultSections(),
     title:'', showAns:false, watermark:false, wmText: DEFAULT_WM_TEXT,
-    seed: DEFAULT_SEED, pageIdx: 0, zoom: 1
+    seed: DEFAULT_SEED, pageIdx: 0, zoom: 1, paper:'arithmetic'
   };
 
   function buildSeedString(data){
@@ -1672,6 +1681,7 @@
       state.zoom = 1;
       return true;
     }
+    state.paper = parsed.paper || 'arithmetic';
     // 张数不进种子：只按种子恢复三节设置
     parsed.sections.forEach(p => {
       const cur = state.sections.find(s => s.key === p.key);
@@ -1696,6 +1706,19 @@
   const inpPages = $('#inpPages'), inpTitle = $('#inpTitle'),
         inpSeed = $('#inpSeed'), statBox = $('#statBox'), secList = $('#secList'),
         pstackEl = $('#pstack'), pagerEl = $('#pager'), pgnumsEl = $('#pgnums');
+
+  function syncPaperUI(){
+    const geo = state.paper === 'geometry';
+    $('#paperSwitch').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.paper === state.paper));
+    $('#paperHint').textContent = geo ? '观察、分类、数边与顶点、方位和图形拼组；每张 12 题，答案可直接显示或导出。' : '算术题可按章节、范围与运算子配置';
+    $('#secList').closest('.grp').classList.toggle('hide', geo);
+    $('#btnSecEdit').closest('.grp').classList.toggle('hide', geo);
+  }
+  $('#paperSwitch').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    state.paper = b.dataset.paper; state.pageIdx = 0; state.zoom = 1;
+    syncPaperUI(); render();
+  });
 
   function syncSeedInput(force){
     if(!inpSeed) return;
@@ -2077,6 +2100,7 @@
 
   function seedPreviewText(parsed){
     if(parsed.kind === 'random') return '数字种子：只更换随机号，保留当前设置';
+    if(parsed.paper === 'geometry') return '图形理解卷：已恢复卷种与随机号；每张固定生成 12 道低年级图形理解题。';
     const lines = [];
     parsed.sections.forEach(p => {
       const name = SEC_NAME[p.key] || p.key;
@@ -2408,6 +2432,7 @@
   }
 
   function autoTitle(){
+    if(state.paper === 'geometry') return '小学数学 · 图形理解练习（1–2年级）';
     const ops = activeOps();
     const has = o => ops.has(o);
     let label;
@@ -2550,6 +2575,49 @@
       +   '<span>种子 ' + esc(cfg.seedText || cfg.seed) + '　第 ' + (i + 1) + ' / ' + totalPages + ' 页</span>'
       + '</div>'
       + '</div>';
+  }
+
+  /* 图形理解：从“看形状—说特征—辨位置—拼图形”逐层递进。
+     不使用文字谜语替代图，所有识别题都以 SVG 呈现，答案页显示唯一答案。 */
+  function geoSvg(shape, rotate){
+    const r = rotate ? ' transform="rotate(' + rotate + ' 50 30)"' : '';
+    const stroke = 'fill="#eff6ff" stroke="#1d4ed8" stroke-width="2.4"';
+    const map = {
+      circle:'<circle cx="50" cy="30" r="20" ' + stroke + '/>',
+      square:'<rect x="30" y="10" width="40" height="40" ' + stroke + '/>',
+      triangle:'<polygon points="50,7 75,52 25,52" ' + stroke + '/>',
+      rectangle:'<rect x="22" y="15" width="56" height="30" rx="1" ' + stroke + '/>',
+      oval:'<ellipse cx="50" cy="30" rx="30" ry="17" ' + stroke + '/>',
+      diamond:'<polygon points="50,5 76,30 50,55 24,30" ' + stroke + '/>'
+    };
+    return '<svg viewBox="0 0 100 60" aria-label="图形"><g' + r + '>' + map[shape] + '</g></svg>';
+  }
+  function geoComposite(parts){
+    return '<svg viewBox="0 0 150 60" aria-label="图形拼组">' + parts + '</svg>';
+  }
+  function makeGeometryPages(cfg){
+    Engine.setSeed(cfg.seed); const choose = a => a[Math.floor(Engine.rand() * a.length)];
+    const shapes = [
+      ['circle','圆形',0,0], ['triangle','三角形',3,3], ['square','正方形',4,4],
+      ['rectangle','长方形',4,4], ['oval','椭圆形',0,0], ['diamond','菱形',4,4]
+    ];
+    const make = (i) => {
+      const type = i % 6;
+      if(type === 0){ const x=choose(shapes); return {prompt:'这个图形叫什么名字？', svg:geoSvg(x[0], choose([0,0,90,180])), answer:x[1]}; }
+      if(type === 1){ const x=choose(shapes.filter(s=>s[2])); return {prompt:'它有几条边？', svg:geoSvg(x[0], choose([0,90,180])), answer:x[2]+' 条边'}; }
+      if(type === 2){ const x=choose(shapes.filter(s=>s[3])); return {prompt:'它有几个角？', svg:geoSvg(x[0], choose([0,90,180])), answer:x[3]+' 个角'}; }
+      if(type === 3){ const x=choose(['circle','triangle','square']); const ans={circle:'圆形',triangle:'三角形',square:'正方形'}[x]; return {prompt:'涂色部分和哪种基本图形一样？', svg:geoSvg(x, choose([0,90,180])), answer:ans}; }
+      if(type === 4){ const above=choose(['circle','triangle','square']); const below=choose(['circle','triangle','square']); const names={circle:'圆形',triangle:'三角形',square:'正方形'}; return {prompt:'哪个图形在上面？', svg:'<svg viewBox="0 0 100 75">' + geoSvg(above).replace(/<\/?svg[^>]*>/g,'').replace(/cy="30"/g,'cy="20"').replace(/y="10"/g,'y="0"').replace(/y="15"/g,'y="5"').replace(/,52/g,',42') + geoSvg(below).replace(/<\/?svg[^>]*>/g,'').replace(/cy="30"/g,'cy="56"').replace(/y="10"/g,'y="36"').replace(/y="15"/g,'y="41"').replace(/,52/g,',68') + '</svg>', answer:names[above]}; }
+      const c=choose(['#bfdbfe','#fde68a','#bbf7d0']); return {prompt:'数一数：图中有几个三角形？', svg:geoComposite('<polygon points="20,52 50,5 80,52" fill="'+c+'" stroke="#1d4ed8" stroke-width="2"/><path d="M35 29h30M50 5v47" stroke="#1d4ed8" stroke-width="2" fill="none"/>'), answer:'4 个'};
+    };
+    const out=[]; for(let p=0;p<5;p++){ const items=[]; for(let i=0;i<12;i++) items.push(make((i+p*3)%6)); out.push({sections:[{key:'geometry',name:'图形理解',items}]}); } return out;
+  }
+  function geometrySectionHTML(sec, fill){
+    return '<div class="sec geo-sec" data-key="geometry"><div class="sec-h">图形理解<span class="cnt">（共 '+sec.items.length+' 题）</span><span class="tip">仔细观察图形，再填写答案</span></div><div class="geo-grid">' + sec.items.map((it,i) => '<div class="geo-q"><div class="g-prompt">'+(i+1)+'．'+it.prompt+'</div>'+it.svg+'<div>答案：'+(fill ? '<span class="g-answer">'+it.answer+'</span>' : '<i class="g-line"></i>')+'</div></div>').join('') + '</div></div>';
+  }
+  function geometryPageHTML(page, i, totalPages, cfg, title, fill){
+    const meta='<div class="p-meta"><span>姓名 <i class="u"></i></span><span>得分 <i class="u s"></i></span></div>';
+    return '<div class="page geo-page" data-page="'+i+'">'+watermarkSVG()+'<div class="p-head"><div class="p-title">'+esc(title)+'</div>'+meta+'</div>'+page.sections.map(s=>geometrySectionHTML(s,fill)).join('')+'<div class="p-foot"><span>日期：'+(state.date?esc(state.date):'<i class="u"></i>')+'</span><span>种子 '+esc(cfg.seedText||cfg.seed)+'　第 '+(i+1)+' / '+totalPages+' 页</span></div></div>';
   }
 
   // 答案模式：在巩固题下方画出「先算哪两个数」的折线，并在括号下写中间结果
@@ -2873,6 +2941,16 @@
     });
     const title = state.title || autoTitle();
 
+    if(state.paper === 'geometry'){
+      lastPages = makeGeometryPages(cfg).slice(0, state.pages);
+      pstackEl.innerHTML = lastPages.map((p,i) => geometryPageHTML(p,i,lastPages.length,cfg,title,state.showAns)).join('');
+      const totalItems = lastPages.length * 12;
+      $('#barPages').textContent = lastPages.length; $('#barItems').textContent = totalItems;
+      autoFit();
+      [...pagesEl.querySelectorAll('.page')].forEach(pg => { pg.dataset.w=pg.offsetWidth; pg.dataset.h=pg.offsetHeight; });
+      updateStat(totalItems,lastPages.length); applyPageView(); syncSeedInput(); persistSettings(); return;
+    }
+
     if(!cfg.sections.length){
       lastPages = [];
       pstackEl.innerHTML = '<div class="empty-tip">还没有题目<br><span>请在左侧「章节与题量」里至少启用一个章节，并把题量设到 1 以上</span></div>';
@@ -3046,6 +3124,13 @@
   }
 
   function updateStat(items, paper){
+    if(state.paper === 'geometry'){
+      statBox.innerHTML = '共 <b>' + lastPages.length + '</b> 张 · <b>' + items + '</b> 题（每张 12 题）'
+        + '<br>每张构成：图形识别、边与角、旋转观察、方位、组合图形'
+        + '<br>答案可通过「题中直接显示答案」查看或导出答案卷。';
+      const geoNote = $('#pageNote'); if(geoNote) geoNote.textContent = '共 ' + items + ' 题 · ' + lastPages.length + ' 页';
+      return;
+    }
     const dup = countDup(lastPages);
     const parts = lastPages.length
       ? lastPages[0].sections.map(x => x.name.replace('练习','') + ' ' + x.items.length +
@@ -3139,7 +3224,7 @@
   function snapshot(){
     return {
       pages: state.pages, date: state.date, title: state.title,
-      showAns: state.showAns, watermark: state.watermark, wmText: state.wmText, seed: state.seed,
+      showAns: state.showAns, watermark: state.watermark, wmText: state.wmText, seed: state.seed, paper: state.paper,
       sections: state.sections.map(s => {
         const o = { key: s.key, on: s.on };
         SEC_KEYS.forEach(k => { o[k] = s[k]; });
@@ -3149,7 +3234,7 @@
   }
   function applySnapshot(o){
     if(!o || typeof o !== 'object') return false;
-    ['pages','date','title','showAns','watermark','wmText','seed'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
+    ['pages','date','title','showAns','watermark','wmText','seed','paper'].forEach(k => { if(o[k] !== undefined) state[k] = o[k]; });
     if(Array.isArray(o.sections)) o.sections.forEach(sv => {
       const cur = state.sections.find(x => x.key === sv.key);
       if(!cur) return;
@@ -3437,6 +3522,7 @@
   state.date = todayText();              // 刷新一律回到今天，仍可在面板里手动修改
   applyQuery();                          // URL 参数优先级更高（N 已在内部限制为 99）
   buildSecList();
+  syncPaperUI();
   syncControls();
   renderArchives();
   render();

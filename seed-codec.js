@@ -9,6 +9,7 @@
 
   const ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
   const VERSION = 'W2';
+  const GEOMETRY_VERSION = 'W3';
   const SETTINGS_LEN = 13;
   const SHORT_SETTINGS_LEN = 3;
   const RANDOM_LEN = 7;
@@ -251,6 +252,14 @@
 
   function build(data, shortMap){
     const src = data || {};
+    // 图形理解卷没有可变章节设置，只需把卷种和随机号写进种子。
+    // 保留 W2 的完整兼容性，避免旧算术卷种子失效。
+    if(src.paper === 'geometry'){
+      const randomCode = encodeBase32(BigInt((Number(src.seed) || 0) >>> 0), RANDOM_LEN);
+      const token = 'G';
+      const checkCode = encodeBase32(BigInt(checksum10(GEOMETRY_VERSION + token + randomCode)), CHECK_LEN);
+      return GEOMETRY_VERSION + '-' + token + '-' + randomCode + '-' + checkCode;
+    }
     const token = encodeShortSettings(src, shortMap)
       || encodeBase32(packSettings(src), SETTINGS_LEN);
     const randomCode = encodeBase32(BigInt((Number(src.seed) || 0) >>> 0), RANDOM_LEN);
@@ -270,6 +279,15 @@
       return { kind:'random', seed: n >>> 0 };
     }
 
+    if(raw.indexOf(GEOMETRY_VERSION) === 0){
+      const body = raw.slice(GEOMETRY_VERSION.length);
+      if(body.length !== 1 + RANDOM_LEN + CHECK_LEN || body[0] !== 'G') return null;
+      const randomCode = body.slice(1, 1 + RANDOM_LEN), checkCode = body.slice(1 + RANDOM_LEN);
+      const rBits = decodeBase32(randomCode), cBits = decodeBase32(checkCode);
+      if(rBits === null || cBits === null || rBits >= (1n << 32n)) return null;
+      if(Number(cBits) !== checksum10(GEOMETRY_VERSION + 'G' + randomCode)) return null;
+      return { kind:'full', paper:'geometry', sections:[], seed:Number(rBits) >>> 0, version:3 };
+    }
     if(raw.indexOf(VERSION) !== 0) return null;
     const body = raw.slice(VERSION.length);
     const short = body.length === TOTAL_SHORT;
@@ -306,6 +324,13 @@
 
     const valid = s => s.length > 0 && decodeBase32(s) !== null;
 
+    if(raw.indexOf(GEOMETRY_VERSION) === 0){
+      const body = raw.slice(GEOMETRY_VERSION.length);
+      if(body.length !== 1 + RANDOM_LEN + CHECK_LEN || body[0] !== 'G') return null;
+      const settings = body.slice(0, 1), random = body.slice(1, 1 + RANDOM_LEN), check = body.slice(1 + RANDOM_LEN);
+      if(!valid(settings) || !valid(random) || !valid(check)) return null;
+      return { kind:'full', version:GEOMETRY_VERSION, settings, random, check };
+    }
     if(raw.indexOf(VERSION) !== 0) return null;
     const body = raw.slice(VERSION.length);
     const short = body.length === TOTAL_SHORT;
